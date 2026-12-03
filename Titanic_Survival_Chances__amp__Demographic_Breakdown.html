@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="charter">
+  <title>Titanic Survival Chances &amp; Demographic Breakdown</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Charter) */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      /* Ink */
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      /* Rules */
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      /* Accents */
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      /* Data series */
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-context: #c2bba9;
+
+      /* Derived text-safe accents on dark navy */
+      --brass-on-navy: color-mix(in srgb, var(--outline) 75%, var(--on-primary));
+      --lede-on-navy: color-mix(in srgb, var(--on-primary) 80%, var(--primary));
+      --tint-positive: color-mix(in srgb, var(--secondary) 12%, var(--surface-container-low));
+      --tint-error: color-mix(in srgb, var(--error) 10%, var(--surface-container-low));
+      --tint-brass: color-mix(in srgb, var(--outline) 16%, var(--surface-container-low));
+
+      /* Fonts */
+      --font-headline: 'Libre Caslon Text', serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Style effects */
+      --brass-rule: 2px solid var(--outline);
+      --brass-band-border: 3px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --navy-outline: 1px solid var(--primary);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      /* Shared tokens */
+      --positive: var(--secondary);
+      --warning: var(--tertiary);
+      --focus: var(--primary);
+
+      /* Dashboard type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .title-band :focus-visible {
+      outline: 2px solid var(--on-primary);
+      outline-offset: 2px;
+    }
+
+    /* Title band (Charter #1 & #2) */
+    .title-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+      border-bottom: var(--brass-band-border);
+    }
+    .title-band-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass-on-navy);
+      margin: 0 0 var(--space-xs);
+    }
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--on-primary);
+      margin: 0;
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline);
+    }
+    .title-band .lede {
+      color: var(--lede-on-navy);
+      margin: var(--space-sm) 0 0;
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    /* Filter control bar */
+    .filter-strip {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .charter-select,
+    .charter-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .charter-select {
+      padding-right: 2rem;
+      cursor: pointer;
+    }
+    .charter-select:hover,
+    .charter-input:hover {
+      background: var(--background);
+    }
+    .charter-select:focus,
+    .charter-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0.5rem var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      background: transparent;
+      border: var(--navy-outline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+    }
+    .btn-secondary:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      min-height: 44px;
+      padding: 0.5rem var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--on-primary);
+      background: var(--primary);
+      border: var(--navy-outline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    /* Active filter summary strip */
+    .active-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+    }
+    .status-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-text strong {
+      color: var(--on-surface);
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .stamp-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 32px;
+      padding: 0.125rem var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--tertiary);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: transparent;
+      cursor: pointer;
+    }
+    .stamp-tag:hover {
+      background: var(--tint-brass);
+    }
+
+    /* KPI figure cards (Charter #3 & #4) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .figure-delta {
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--tertiary);
+      margin: var(--space-xs) 0 0;
+    }
+    .figure-delta.positive { color: var(--positive); }
+    .figure-delta.negative { color: var(--error); }
+    .figure-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* Section headings (Charter #5) */
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* 2x2 Primary dimension panels */
+    .dimensions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .panel {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      container-type: inline-size;
+    }
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .panel-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Interactive proportional bar rows */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .bar-item-btn {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: minmax(120px, 1.1fr) minmax(110px, 2fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      font-family: var(--font-body);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .bar-item-btn:hover {
+      background: var(--surface-container);
+    }
+    .bar-item-btn.is-active {
+      background: var(--primary-container);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .bar-item-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .bar-item-sub {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-track {
+      position: relative;
+      height: 16px;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill.series-brass { background: var(--data-2); }
+    .bar-fill.series-green { background: var(--data-3); }
+    .bar-fill.series-slate { background: var(--data-4); }
+    .bar-fill.series-context { background: var(--data-context); }
+    .bar-item-metric {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      text-align: right;
+      min-width: 68px;
+      color: var(--on-surface);
+    }
+    .panel-footnote {
+      margin: var(--space-md) 0 0;
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Detailed Breakdowns: Gender x Class & Gender x Age */
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chart-box {
+      width: 100%;
+      min-height: 270px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--rounded);
+      display: inline-block;
+    }
+    .swatch-female { background: var(--data-1); }
+    .swatch-male { background: var(--data-2); }
+    .swatch-overall { background: var(--data-context); }
+
+    /* Charter Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.charter-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.charter-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+      text-align: left;
+      padding: 0.625rem 0.625rem;
+      border-bottom: var(--brass-rule);
+      white-space: nowrap;
+    }
+    table.charter-table thead th.num,
+    table.charter-table tbody td.num,
+    table.charter-table tfoot td.num {
+      text-align: right;
+    }
+    table.charter-table tbody td {
+      padding: 0.5625rem 0.625rem;
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    table.charter-table tbody tr:hover {
+      background: var(--surface-container);
+    }
+    table.charter-table tfoot td {
+      padding: 0.625rem 0.625rem;
+      border-top: var(--brass-rule);
+      font-weight: 700;
+      background: var(--surface-container-low);
+    }
+    .cell-filter-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--rounded);
+      padding: 0.25rem 0.375rem;
+      min-height: 36px;
+      font-family: inherit;
+      font-size: inherit;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      cursor: pointer;
+      text-align: right;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .cell-filter-btn:hover {
+      background: var(--primary-container);
+    }
+    .cell-filter-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .cell-filter-btn.is-active .cell-sub {
+      color: var(--lede-on-navy);
+    }
+    .cell-rate {
+      font-weight: 700;
+    }
+    .cell-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .gap-positive {
+      color: var(--positive);
+      font-weight: 600;
+    }
+    .gap-negative {
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    /* 3-way Intersection Matrix */
+    .matrix-rate {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--rounded);
+      font-weight: 600;
+      min-width: 64px;
+      text-align: center;
+    }
+    .rate-high {
+      background: var(--tint-positive);
+      color: var(--positive);
+    }
+    .rate-mid {
+      background: var(--tint-brass);
+      color: var(--tertiary);
+    }
+    .rate-low {
+      background: var(--tint-error);
+      color: var(--error);
+    }
+    .rate-empty {
+      color: var(--on-surface-variant);
+    }
+
+    /* Manifest Table Controls */
+    .manifest-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: var(--space-md);
+    }
+    .manifest-search {
+      flex: 1 1 260px;
+      max-width: 380px;
+    }
+    .manifest-controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .sort-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .sort-btn:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 0.125rem 0.4375rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-survived {
+      background: var(--tint-positive);
+      color: var(--positive);
+      border: 1px solid var(--secondary);
+    }
+    .badge-perished {
+      background: var(--tint-error);
+      color: var(--error);
+      border: 1px solid var(--error);
+    }
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .pagination-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Source & Methodology footer */
+    .methodology-note {
+      background: var(--surface-container);
+      border-top: var(--brass-rule);
+      padding: var(--space-md) var(--space-lg);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: var(--space-lg);
+    }
+    .methodology-note p {
+      margin: 0;
+      max-width: 65ch;
+    }
+    .methodology-note strong {
+      color: var(--on-surface);
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: var(--space-xl) var(--space-md);
+      text-align: left;
+      background: var(--surface-container);
+      border-top: var(--brass-rule);
+    }
+    .empty-state p {
+      margin: 0 0 var(--space-md);
+      color: var(--on-surface);
+    }
+
+    /* Container queries */
+    @container (max-width: 430px) {
+      .bar-item-btn {
+        grid-template-columns: 1fr auto;
+      }
+      .bar-track {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+
+    /* Responsive layout */
+    @media (max-width: 980px) {
+      .filter-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .dimensions-grid,
+      .breakdown-grid,
+      .methodology-note {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+      }
+      .title-band {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .title-band-inner {
+        padding: 0;
+      }
+      .filter-strip,
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="title-band">
+    <div class="title-band-inner">
+      <p class="kicker">R.M.S. Titanic · Passenger Manifest Analysis (N = 891)</p>
+      <h1>Titanic Survival Chances &amp; Demographic Breakdown</h1>
+      <p class="lede">
+        Explore survival probabilities across gender, passenger class (Pclass), age group, and embarkation port—with cross-filtered breakdowns of gender survival disparities within every class and age cohort.
+      </p>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- Global Filter Controls -->
+    <section class="filter-strip" aria-label="Dashboard filters">
+      <div class="control-group">
+        <label class="control-label" for="filter-sex">Gender</label>
+        <select id="filter-sex" class="charter-select" onchange="onFilterChange()">
+          <option value="all">All Genders (891)</option>
+          <option value="f">Female (314)</option>
+          <option value="m">Male (577)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label" for="filter-pclass">Passenger Class (Pclass)</label>
+        <select id="filter-pclass" class="charter-select" onchange="onFilterChange()">
+          <option value="all">All Classes (891)</option>
+          <option value="1">1st Class (216)</option>
+          <option value="2">2nd Class (184)</option>
+          <option value="3">3rd Class (491)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label" for="filter-age">Age Group</label>
+        <select id="filter-age" class="charter-select" onchange="onFilterChange()">
+          <option value="all">All Age Groups (891)</option>
+          <option value="child">Child (0–12)</option>
+          <option value="youth">Youth (13–24)</option>
+          <option value="adult">Adult (25–44)</option>
+          <option value="older">Older Adult (45+)</option>
+          <option value="unknown">Unknown Age</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label" for="filter-embarked">Embarkation Port</label>
+        <select id="filter-embarked" class="charter-select" onchange="onFilterChange()">
+          <option value="all">All Ports (891)</option>
+          <option value="C">Cherbourg (C)</option>
+          <option value="Q">Queenstown (Q)</option>
+          <option value="S">Southampton (S)</option>
+          <option value="none">Unrecorded Port (2)</option>
+        </select>
+      </div>
+
+      <button id="btn-reset" type="button" class="btn-secondary" onclick="resetFilters()" disabled>
+        Reset Filters
+      </button>
+    </section>
+
+    <div class="active-status-row" aria-live="polite">
+      <div id="status-summary" class="status-text">Showing all <strong>891</strong> passengers.</div>
+      <div id="active-tags" class="tag-list"></div>
+    </div>
+
+    <!-- Top-line KPI Summary -->
+    <section class="kpi-grid" aria-label="Key survival metrics">
+      <article class="figure-card">
+        <div>
+          <p class="figure-label">Cohort Survival Rate</p>
+          <p id="kpi-overall-rate" class="figure-value">38.4%</p>
+        </div>
+        <div>
+          <p id="kpi-overall-count" class="figure-sub">342 of 891 survived</p>
+          <p id="kpi-overall-delta" class="figure-delta">Dataset baseline</p>
+        </div>
+      </article>
+
+      <article class="figure-card">
+        <div>
+          <p class="figure-label">Female Survival Rate</p>
+          <p id="kpi-female-rate" class="figure-value">74.2%</p>
+        </div>
+        <div>
+          <p id="kpi-female-count" class="figure-sub">233 of 314 survived</p>
+          <p id="kpi-female-delta" class="figure-delta positive">+35.8 pp vs. baseline</p>
+        </div>
+      </article>
+
+      <article class="figure-card">
+        <div>
+          <p class="figure-label">Male Survival Rate</p>
+          <p id="kpi-male-rate" class="figure-value">18.9%</p>
+        </div>
+        <div>
+          <p id="kpi-male-count" class="figure-sub">109 of 577 survived</p>
+          <p id="kpi-male-delta" class="figure-delta negative">−19.5 pp vs. baseline</p>
+        </div>
+      </article>
+
+      <article class="figure-card">
+        <div>
+          <p class="figure-label">Female–Male Survival Gap</p>
+          <p id="kpi-gap-rate" class="figure-value">+55.3 pp</p>
+        </div>
+        <div>
+          <p id="kpi-median-age" class="figure-sub">Median known age: 28.0 yrs</p>
+          <p id="kpi-median-fare" class="figure-delta">Median fare: £14.45</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Four Core Dimensions -->
+    <div class="section-head">
+      <h2>Survival Chances by Primary Factor</h2>
+      <span class="section-note">Click any bar to cross-filter the dashboard</span>
+    </div>
+
+    <section class="dimensions-grid" aria-label="Primary survival factors">
+      <article class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">By Gender</h3>
+          <span class="panel-hint">Active slice</span>
+        </div>
+        <div id="chart-sex" class="bar-list"></div>
+        <p class="panel-footnote">
+          Under maritime evacuation priorities, women survived at nearly four times the rate of men across the manifest.
+        </p>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">By Passenger Class (Pclass)</h3>
+          <span class="panel-hint">Active slice</span>
+        </div>
+        <div id="chart-pclass" class="bar-list"></div>
+        <p class="panel-footnote">
+          Upper-deck proximity and cabin access separated 1st-class survival (63.0% overall) from 3rd-class steerage (24.2%).
+        </p>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">By Age Group</h3>
+          <span class="panel-hint">Active slice</span>
+        </div>
+        <div id="chart-age" class="bar-list"></div>
+        <p class="panel-footnote">
+          Children aged 0–12 recorded the highest survival rate; 177 passengers have unrecorded ages (29.4% survival).
+        </p>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">By Embarkation Port</h3>
+          <span class="panel-hint">Active slice</span>
+        </div>
+        <div id="chart-embarked" class="bar-list"></div>
+        <p class="panel-footnote">
+          Cherbourg passengers survived at higher rates largely because 50.6% traveled in 1st Class, versus 19.7% from Southampton.
+        </p>
+      </article>
+    </section>
+
+    <!-- Detailed Gender x Class Breakdown -->
+    <div class="section-head">
+      <h2>Detailed Breakdown: Gender Survival by Passenger Class</h2>
+      <span id="context-class-note" class="section-note">Reflects active Age &amp; Port filters</span>
+    </div>
+
+    <section class="breakdown-grid" aria-label="Gender by passenger class breakdown">
+      <article class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Female vs. Male Survival Rate by Class</h3>
+          <span class="panel-hint">% Survived</span>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch swatch-female"></span>Female</span>
+          <span class="legend-item"><span class="legend-swatch swatch-male"></span>Male</span>
+          <span class="legend-item"><span class="legend-swatch swatch-overall"></span>Class Overall</span>
+        </div>
+        <div id="svg-class-gender" class="chart-box"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Class × Gender Ledger</h3>
+          <span class="panel-hint">Click cell to filter</span>
+        </div>
+        <div class="table-wrap">
+          <table class="charter-table" id="table-class-gender">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th class="num">Female Rate</th>
+                <th class="num">Male Rate</th>
+                <th class="num">Overall</th>
+                <th class="num">Gender Gap</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-class-gender"></tbody>
+            <tfoot id="tfoot-class-gender"></tfoot>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Detailed Gender x Age Group Breakdown -->
+    <div class="section-head">
+      <h2>Detailed Breakdown: Gender Survival by Age Group</h2>
+      <span id="context-age-note" class="section-note">Reflects active Class &amp; Port filters</span>
+    </div>
+
+    <section class="breakdown-grid" aria-label="Gender by age group breakdown">
+      <article class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Female vs. Male Survival Rate by Age Group</h3>
+          <span class="panel-hint">% Survived</span>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch swatch-female"></span>Female</span>
+          <span class="legend-item"><span class="legend-swatch swatch-male"></span>Male</span>
+          <span class="legend-item"><span class="legend-swatch swatch-overall"></span>Cohort Overall</span>
+        </div>
+        <div id="svg-age-gender" class="chart-box"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Age Group × Gender Ledger</h3>
+          <span class="panel-hint">Click cell to filter</span>
+        </div>
+        <div class="table-wrap">
+          <table class="charter-table" id="table-age-gender">
+            <thead>
+              <tr>
+                <th>Age Group</th>
+                <th class="num">Female Rate</th>
+                <th class="num">Male Rate</th>
+                <th class="num">Overall</th>
+                <th class="num">Gender Gap</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-age-gender"></tbody>
+            <tfoot id="tfoot-age-gender"></tfoot>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Full 3-Way Intersection Matrix -->
+    <div class="section-head">
+      <h2>Three-Way Intersection: Class × Age Group × Gender</h2>
+      <span class="section-note">Reflects active Embarkation Port filter · Click any rate to filter</span>
+    </div>
+
+    <section class="panel" aria-label="Three-way survival matrix">
+      <div class="table-wrap">
+        <table class="charter-table" id="table-matrix">
+          <thead>
+            <tr>
+              <th>Age Group</th>
+              <th class="num">1st · Female</th>
+              <th class="num">1st · Male</th>
+              <th class="num">2nd · Female</th>
+              <th class="num">2nd · Male</th>
+              <th class="num">3rd · Female</th>
+              <th class="num">3rd · Male</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-matrix"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Passenger Manifest Explorer -->
+    <div class="section-head">
+      <h2>Passenger Manifest Explorer</h2>
+      <span id="manifest-count-note" class="section-note">891 matching records</span>
+    </div>
+
+    <section class="panel" aria-label="Searchable passenger manifest">
+      <div class="manifest-toolbar">
+        <div class="control-group manifest-search">
+          <label class="control-label" for="manifest-search-input">Search Passenger Name</label>
+          <input id="manifest-search-input" class="charter-input" type="search" placeholder="e.g. Astor, Fortune, Asplund, Rice…" oninput="onSearchInput()">
+        </div>
+        <div class="manifest-controls-right">
+          <div class="control-group">
+            <label class="control-label" for="manifest-outcome-filter">Outcome</label>
+            <select id="manifest-outcome-filter" class="charter-select" onchange="onOutcomeFilterChange()">
+              <option value="all">All Outcomes</option>
+              <option value="1">Survived Only</option>
+              <option value="0">Perished Only</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="manifest-page-size">Rows per page</label>
+            <select id="manifest-page-size" class="charter-select" onchange="onPageSizeChange()">
+              <option value="15">15 rows</option>
+              <option value="25">25 rows</option>
+              <option value="50">50 rows</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="manifest-table-container" class="table-wrap">
+        <table class="charter-table">
+          <thead>
+            <tr>
+              <th><button type="button" class="sort-btn" onclick="setSort('id')">ID <span id="sort-ind-id"></span></button></th>
+              <th><button type="button" class="sort-btn" onclick="setSort('name')">Passenger Name <span id="sort-ind-name"></span></button></th>
+              <th><button type="button" class="sort-btn" onclick="setSort('survived')">Outcome <span id="sort-ind-survived"></span></button></th>
+              <th><button type="button" class="sort-btn" onclick="setSort('pclass')">Class <span id="sort-ind-pclass"></span></button></th>
+              <th><button type="button" class="sort-btn" onclick="setSort('sex')">Gender <span id="sort-ind-sex"></span></button></th>
+              <th class="num"><button type="button" class="sort-btn" onclick="setSort('age')">Age <span id="sort-ind-age"></span></button></th>
+              <th><button type="button" class="sort-btn" onclick="setSort('embarked')">Port <span id="sort-ind-embarked"></span></button></th>
+              <th class="num"><button type="button" class="sort-btn" onclick="setSort('fare')">Fare (£) <span id="sort-ind-fare"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-manifest"></tbody>
+        </table>
+      </div>
+
+      <div id="manifest-empty" class="empty-state" hidden>
+        <p>No passengers match the current combination of filters and name search.</p>
+        <button type="button" class="btn-primary" onclick="resetAllIncludingSearch()">Clear all filters &amp; search</button>
+      </div>
+
+      <div class="pagination-bar">
+        <span id="pagination-info" class="status-text">Page 1 of 60</span>
+        <div class="pagination-actions">
+          <button id="btn-prev-page" type="button" class="btn-secondary" onclick="changePage(-1)">Previous</button>
+          <button id="btn-next-page" type="button" class="btn-secondary" onclick="changePage(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Methodology & Source -->
+    <footer class="methodology-note">
+      <p>
+        <strong>Source &amp; Dataset Scope:</strong> Computed directly from all 891 passenger records in <code>titanic.csv</code> (342 survivors, 549 fatalities; 38.4% overall survival). Age brackets partition recorded ages continuously: Child (0–12, including infants under 1 year), Youth (13–24, 12 &lt; age &lt; 25), Adult (25–44, 25 ≤ age &lt; 45), Older Adult (45+, age ≥ 45), and Unknown Age (177 unrecorded entries).
+      </p>
+      <p>
+        <strong>Data Notes:</strong> Two 1st-class female survivors (PassengerId 62, Amelie Icard; PassengerId 830, Martha Evelyn Stone) have unrecorded embarkation ports and are grouped under “Unrecorded Port.” Percentages reflect exact cohort ratios; small cells (e.g., 1–3 passengers) should be read alongside their raw counts.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    // Full 891-record Titanic dataset from titanic.csv
+    // Tuple format: [PassengerId, Survived, Pclass, Sex ('m'|'f'), Age (number|null), Embarked ('S'|'C'|'Q'|''), Fare, Name]
+    const PASSENGERS = [
+      [1,0,3,'m',22,'S',7.25,`Braund, Mr. Owen Harris`],
+      [2,1,1,'f',38,'C',71.2833,`Cumings, Mrs. John Bradley (Florence Briggs Thayer)`],
+      [3,1,3,'f',26,'S',7.925,`Heikkinen, Miss. Laina`],
+      [4,1,1,'f',35,'S',53.1,`Futrelle, Mrs. Jacques Heath (Lily May Peel)`],
+      [5,0,3,'m',35,'S',8.05,`Allen, Mr. William Henry`],
+      [6,0,3,'m',null,'Q',8.4583,`Moran, Mr. James`],
+      [7,0,1,'m',54,'S',51.8625,`McCarthy, Mr. Timothy J`],
+      [8,0,3,'m',2,'S',21.075,`Palsson, Master. Gosta Leonard`],
+      [9,1,3,'f',27,'S',11.1333,`Johnson, Mrs. Oscar W (Elisabeth Vilhelmina Berg)`],
+      [10,1,2,'f',14,'C',30.0708,`Nasser, Mrs. Nicholas (Adele Achem)`],
+      [11,1,3,'f',4,'S',16.7,`Sandstrom, Miss. Marguerite Rut`],
+      [12,1,1,'f',58,'S',26.55,`Bonnell, Miss. Elizabeth`],
+      [13,0,3,'m',20,'S',8.05,`Saundercock, Mr. William Henry`],
+      [14,0,3,'m',39,'S',31.275,`Andersson, Mr. Anders Johan`],
+      [15,0,3,'f',14,'S',7.8542,`Vestrom, Miss. Hulda Amanda Adolfina`],
+      [16,1,2,'f',55,'S',16,`Hewlett, Mrs. (Mary D Kingcome)`],
+      [17,0,3,'m',2,'Q',29.125,`Rice, Master. Eugene`],
+      [18,1,2,'m',null,'S',13,`Williams, Mr. Charles Eugene`],
+      [19,0,3,'f',31,'S',18,`Vander Planke, Mrs. Julius (Emelia Maria Vandemoortele)`],
+      [20,1,3,'f',null,'C',7.225,`Masselmani, Mrs. Fatima`],
+      [21,0,2,'m',35,'S',26,`Fynney, Mr. Joseph J`],
+      [22,1,2,'m',34,'S',13,`Beesley, Mr. Lawrence`],
+      [23,1,3,'f',15,'Q',8.0292,`McGowan, Miss. Anna "Annie"`],
+      [24,1,1,'m',28,'S',35.5,`Sloper, Mr. William Thompson`],
+      [25,0,3,'f',8,'S',21.075,`Palsson, Miss. Torborg Danira`],
+      [26,1,3,'f',38,'S',31.3875,`Asplund, Mrs. Carl Oscar (Selma Augusta Emilia Johansson)`],
+      [27,0,3,'m',null,'C',7.225,`Emir, Mr. Farred Chehab`],
+      [28,0,1,'m',19,'S',263,`Fortune, Mr. Charles Alexander`],
+      [29,1,3,'f',null,'Q',7.8792,`O'Dwyer, Miss. Ellen "Nellie"`],
+      [30,0,3,'m',null,'S',7.8958,`Todoroff, Mr. Lalio`],
+      [31,0,1,'m',40,'C',27.7208,`Uruchurtu, Don. Manuel E`],
+      [32,1,1,'f',null,'C',146.5208,`Spencer, Mrs. William Augustus (Marie Eugenie)`],
+      [33,1,3,'f',null,'Q',7.75,`Glynn, Miss. Mary Agatha`],
+      [34,0,2,'m',66,'S',10.5,`Wheadon, Mr. Edward H`],
+      [35,0,1,'m',28,'C',82.1708,`Meyer, Mr. Edgar Joseph`],
+      [36,0,1,'m',42,'S',52,`Holverson, Mr. Alexander Oskar`],
+      [37,1,3,'m',null,'C',7.2292,`Mamee, Mr. Hanna`],
+      [38,0,3,'m',21,'S',8.05,`Cann, Mr. Ernest Charles`],
+      [39,0,3,'f',18,'S',18,`Vander Planke, Miss. Augusta Maria`],
+      [40,1,3,'f',14,'C',11.2417,`Nicola-Yarred, Miss. Jamila`],
+      [41,0,3,'f',40,'S',9.475,`Ahlin, Mrs. Johan (Johanna Persdotter Larsson)`],
+      [42,0,2,'f',27,'S',21,`Turpin, Mrs. William John Robert (Dorothy Ann Wonnacott)`],
+      [43,0,3,'m',null,'C',7.8958,`Kraeff, Mr. Theodor`],
+      [44,1,2,'f',3,'C',41.5792,`Laroche, Miss. Simonne Marie Anne Andree`],
+      [45,1,3,'f',19,'Q',7.8792,`Devaney, Miss. Margaret Delia`],
+      [46,0,3,'m',null,'S',8.05,`Rogers, Mr. William John`],
+      [47,0,3,'m',null,'Q',15.5,`Lennon, Mr. Denis`],
+      [48,1,3,'f',null,'Q',7.75,`O'Driscoll, Miss. Bridget`],
+      [49,0,3,'m',null,'C',21.6792,`Samaan, Mr. Youssef`],
+      [50,0,3,'f',18,'S',17.8,`Arnold-Franchi, Mrs. Josef (Josefine Franchi)`],
+      [51,0,3,'m',7,'S',39.6875,`Panula, Master. Juha Niilo`],
+      [52,0,3,'m',21,'S',7.8,`Nosworthy, Mr. Richard Cater`],
+      [53,1,1,'f',49,'C',76.7292,`Harper, Mrs. Henry Sleeper (Myna Haxtun)`],
+      [54,1,2,'f',29,'S',26,`Faunthorpe, Mrs. Lizzie (Elizabeth Anne Wilkinson)`],
+      [55,0,1,'m',65,'C',61.9792,`Ostby, Mr. Engelhart Cornelius`],
+      [56,1,1,'m',null,'S',35.5,`Woolner, Mr. Hugh`],
+      [57,1,2,'f',21,'S',10.5,`Rugg, Miss. Emily`],
+      [58,0,3,'m',28.5,'C',7.2292,`Novel, Mr. Mansouer`],
+      [59,1,2,'f',5,'S',27.75,`West, Miss. Constance Mirium`],
+      [60,0,3,'m',11,'S',46.9,`Goodwin, Master. William Frederick`],
+      [61,0,3,'m',22,'C',7.2292,`Sirayanian, Mr. Orsen`],
+      [62,1,1,'f',38,'',80,`Icard, Miss. Amelie`],
+      [63,0,1,'m',45,'S',83.475,`Harris, Mr. Henry Birkhardt`],
+      [64,0,3,'m',4,'S',27.9,`Skoog, Master. Harald`],
+      [65,0,1,'m',null,'C',27.7208,`Stewart, Mr. Albert A`],
+      [66,1,3,'m',null,'C',15.2458,`Moubarek, Master. Gerios`],
+      [67,1,2,'f',29,'S',10.5,`Nye, Mrs. (Elizabeth Ramell)`],
+      [68,0,3,'m',19,'S',8.1583,`Crease, Mr. Ernest James`],
+      [69,1,3,'f',17,'S',7.925,`Andersson, Miss. Erna Alexandra`],
+      [70,0,3,'m',26,'S',8.6625,`Kink, Mr. Vincenz`],
+      [71,0,2,'m',32,'S',10.5,`Jenkin, Mr. Stephen Curnow`],
+      [72,0,3,'f',16,'S',46.9,`Goodwin, Miss. Lillian Amy`],
+      [73,0,2,'m',21,'S',73.5,`Hood, Mr. Ambrose Jr`],
+      [74,0,3,'m',26,'C',14.4542,`Chronopoulos, Mr. Apostolos`],
+      [75,1,3,'m',32,'S',56.4958,`Bing, Mr. Lee`],
+      [76,0,3,'m',25,'S',7.65,`Moen, Mr. Sigurd Hansen`],
+      [77,0,3,'m',null,'S',7.8958,`Staneff, Mr. Ivan`],
+      [78,0,3,'m',null,'S',8.05,`Moutal, Mr. Rahamin Haim`],
+      [79,1,2,'m',0.83,'S',29,`Caldwell, Master. Alden Gates`],
+      [80,1,3,'f',30,'S',12.475,`Dowdell, Miss. Elizabeth`],
+      [81,0,3,'m',22,'S',9,`Waelens, Mr. Achille`],
+      [82,1,3,'m',29,'S',9.5,`Sheerlinck, Mr. Jan Baptist`],
+      [83,1,3,'f',null,'Q',7.7875,`McDermott, Miss. Brigdet Delia`],
+      [84,0,1,'m',28,'S',47.1,`Carrau, Mr. Francisco M`],
+      [85,1,2,'f',17,'S',10.5,`Ilett, Miss. Bertha`],
+      [86,1,3,'f',33,'S',15.85,`Backstrom, Mrs. Karl Alfred (Maria Mathilda Gustafsson)`],
+      [87,0,3,'m',16,'S',34.375,`Ford, Mr. William Neal`],
+      [88,0,3,'m',null,'S',8.05,`Slocovski, Mr. Selman Francis`],
+      [89,1,1,'f',23,'S',263,`Fortune, Miss. Mabel Helen`],
+      [90,0,3,'m',24,'S',8.05,`Celotti, Mr. Francesco`],
+      [91,0,3,'m',29,'S',8.05,`Christmann, Mr. Emil`],
+      [92,0,3,'m',20,'S',7.8542,`Andreasson, Mr. Paul Edvin`],
+      [93,0,1,'m',46,'S',61.175,`Chaffee, Mr. Herbert Fuller`],
+      [94,0,3,'m',26,'S',20.575,`Dean, Mr. Bertram Frank`],
+      [95,0,3,'m',59,'S',7.25,`Coxon, Mr. Daniel`],
+      [96,0,3,'m',null,'S',8.05,`Shorney, Mr. Charles Joseph`],
+      [97,0,1,'m',71,'C',34.6542,`Goldschmidt, Mr. George B`],
+      [98,1,1,'m',23,'C',63.3583,`Greenfield, Mr. William Bertram`],
+      [99,1,2,'f',34,'S',23,`Doling, Mrs. John T (Ada Julia Bone)`],
+      [100,0,2,'m',34,'S',26,`Kantor, Mr. Sinai`],
+      [101,0,3,'f',28,'S',7.8958,`Petranec, Miss. Matilda`],
+      [102,0,3,'m',null,'S',7.8958,`Petroff, Mr. Pastcho ("Pentcho")`],
+      [103,0,1,'m',21,'S',77.2875,`White, Mr. Richard Frasar`],
+      [104,0,3,'m',33,'S',8.6542,`Johansson, Mr. Gustaf Joel`],
+      [105,0,3,'m',37,'S',7.925,`Gustafsson, Mr. Anders Vilhelm`],
+      [106,0,3,'m',28,'S',7.8958,`Mionoff, Mr. Stoytcho`],
+      [107,1,3,'f',21,'S',7.65,`Salkjelsvik, Miss. Anna Kristine`],
+      [108,1,3,'m',null,'S',7.775,`Moss, Mr. Albert Johan`],
+      [109,0,3,'m',38,'S',7.8958,`Rekic, Mr. Tido`],
+      [110,1,3,'f',null,'Q',24.15,`Moran, Miss. Bertha`],
+      [111,0,1,'m',47,'S',52,`Porter, Mr. Walter Chamberlain`],
+      [112,0,3,'f',14.5,'C',14.4542,`Zabour, Miss. Hileni`],
+      [113,0,3,'m',22,'S',8.05,`Barton, Mr. David John`],
+      [114,0,3,'f',20,'S',9.825,`Jussila, Miss. Katriina`],
+      [115,0,3,'f',17,'C',14.4583,`Attalah, Miss. Malake`],
+      [116,0,3,'m',21,'S',7.925,`Pekoniemi, Mr. Edvard`],
+      [117,0,3,'m',70.5,'Q',7.75,`Connors, Mr. Patrick`],
+      [118,0,2,'m',29,'S',21,`Turpin, Mr. William John Robert`],
+      [119,0,1,'m',24,'C',247.5208,`Baxter, Mr. Quigg Edmond`],
+      [120,0,3,'f',2,'S',31.275,`Andersson, Miss. Ellis Anna Maria`],
+      [121,0,2,'m',21,'S',73.5,`Hickman, Mr. Stanley George`],
+      [122,0,3,'m',null,'S',8.05,`Moore, Mr. Leonard Charles`],
+      [123,0,2,'m',32.5,'C',30.0708,`Nasser, Mr. Nicholas`],
+      [124,1,2,'f',32.5,'S',13,`Webber, Miss. Susan`],
+      [125,0,1,'m',54,'S',77.2875,`White, Mr. Percival Wayland`],
+      [126,1,3,'m',12,'C',11.2417,`Nicola-Yarred, Master. Elias`],
+      [127,0,3,'m',null,'Q',7.75,`McMahon, Mr. Martin`],
+      [128,1,3,'m',24,'S',7.1417,`Madsen, Mr. Fridtjof Arne`],
+      [129,1,3,'f',null,'C',22.3583,`Peter, Miss. Anna`],
+      [130,0,3,'m',45,'S',6.975,`Ekstrom, Mr. Johan`],
+      [131,0,3,'m',33,'C',7.8958,`Drazenoic, Mr. Jozef`],
+      [132,0,3,'m',20,'S',7.05,`Coelho, Mr. Domingos Fernandeo`],
+      [133,0,3,'f',47,'S',14.5,`Robins, Mrs. Alexander A (Grace Charity Laury)`],
+      [134,1,2,'f',29,'S',26,`Weisz, Mrs. Leopold (Mathilde Francoise Pede)`],
+      [135,0,2,'m',25,'S',13,`Sobey, Mr. Samuel James Hayden`],
+      [136,0,2,'m',23,'C',15.0458,`Richard, Mr. Emile`],
+      [137,1,1,'f',19,'S',26.2833,`Newsom, Miss. Helen Monypeny`],
+      [138,0,1,'m',37,'S',53.1,`Futrelle, Mr. Jacques Heath`],
+      [139,0,3,'m',16,'S',9.2167,`Osen, Mr. Olaf Elon`],
+      [140,0,1,'m',24,'C',79.2,`Giglio, Mr. Victor`],
+      [141,0,3,'f',null,'C',15.2458,`Boulos, Mrs. Joseph (Sultana)`],
+      [142,1,3,'f',22,'S',7.75,`Nysten, Miss. Anna Sofia`],
+      [143,1,3,'f',24,'S',15.85,`Hakkarainen, Mrs. Pekka Pietari (Elin Matilda Dolck)`],
+      [144,0,3,'m',19,'Q',6.75,`Burke, Mr. Jeremiah`],
+      [145,0,2,'m',18,'S',11.5,`Andrew, Mr. Edgardo Samuel`],
+      [146,0,2,'m',19,'S',36.75,`Nicholls, Mr. Joseph Charles`],
+      [147,1,3,'m',27,'S',7.7958,`Andersson, Mr. August Edvard ("Wennerstrom")`],
+      [148,0,3,'f',9,'S',34.375,`Ford, Miss. Robina Maggie "Ruby"`],
+      [149,0,2,'m',36.5,'S',26,`Navratil, Mr. Michel ("Louis M Hoffman")`],
+      [150,0,2,'m',42,'S',13,`Byles, Rev. Thomas Roussel Davids`],
+      [151,0,2,'m',51,'S',12.525,`Bateman, Rev. Robert James`],
+      [152,1,1,'f',22,'S',66.6,`Pears, Mrs. Thomas (Edith Wearne)`],
+      [153,0,3,'m',55.5,'S',8.05,`Meo, Mr. Alfonzo`],
+      [154,0,3,'m',40.5,'S',14.5,`van Billiard, Mr. Austin Blyler`],
+      [155,0,3,'m',null,'S',7.3125,`Olsen, Mr. Ole Martin`],
+      [156,0,1,'m',51,'C',61.3792,`Williams, Mr. Charles Duane`],
+      [157,1,3,'f',16,'Q',7.7333,`Gilnagh, Miss. Katherine "Katie"`],
+      [158,0,3,'m',30,'S',8.05,`Corn, Mr. Harry`],
+      [159,0,3,'m',null,'S',8.6625,`Smiljanic, Mr. Mile`],
+      [160,0,3,'m',null,'S',69.55,`Sage, Master. Thomas Henry`],
+      [161,0,3,'m',44,'S',16.1,`Cribb, Mr. John Hatfield`],
+      [162,1,2,'f',40,'S',15.75,`Watt, Mrs. James (Elizabeth "Bessie" Inglis Milne)`],
+      [163,0,3,'m',26,'S',7.775,`Bengtsson, Mr. John Viktor`],
+      [164,0,3,'m',17,'S',8.6625,`Calic, Mr. Jovo`],
+      [165,0,3,'m',1,'S',39.6875,`Panula, Master. Eino Viljami`],
+      [166,1,3,'m',9,'S',20.525,`Goldsmith, Master. Frank John William "Frankie"`],
+      [167,1,1,'f',null,'S',55,`Chibnall, Mrs. (Edith Martha Bowerman)`],
+      [168,0,3,'f',45,'S',27.9,`Skoog, Mrs. William (Anna Bernhardina Karlsson)`],
+      [169,0,1,'m',null,'S',25.925,`Baumann, Mr. John D`],
+      [170,0,3,'m',28,'S',56.4958,`Ling, Mr. Lee`],
+      [171,0,1,'m',61,'S',33.5,`Van der hoef, Mr. Wyckoff`],
+      [172,0,3,'m',4,'Q',29.125,`Rice, Master. Arthur`],
+      [173,1,3,'f',1,'S',11.1333,`Johnson, Miss. Eleanor Ileen`],
+      [174,0,3,'m',21,'S',7.925,`Sivola, Mr. Antti Wilhelm`],
+      [175,0,1,'m',56,'C',30.6958,`Smith, Mr. James Clinch`],
+      [176,0,3,'m',18,'S',7.8542,`Klasen, Mr. Klas Albin`],
+      [177,0,3,'m',null,'S',25.4667,`Lefebre, Master. Henry Forbes`],
+      [178,0,1,'f',50,'C',28.7125,`Isham, Miss. Ann Elizabeth`],
+      [179,0,2,'m',30,'S',13,`Hale, Mr. Reginald`],
+      [180,0,3,'m',36,'S',0,`Leonard, Mr. Lionel`],
+      [181,0,3,'f',null,'S',69.55,`Sage, Miss. Constance Gladys`],
+      [182,0,2,'m',null,'C',15.05,`Pernot, Mr. Rene`],
+      [183,0,3,'m',9,'S',31.3875,`Asplund, Master. Clarence Gustaf Hugo`],
+      [184,1,2,'m',1,'S',39,`Becker, Master. Richard F`],
+      [185,1,3,'f',4,'S',22.025,`Kink-Heilmann, Miss. Luise Gretchen`],
+      [186,0,1,'m',null,'S',50,`Rood, Mr. Hugh Roscoe`],
+      [187,1,3,'f',null,'Q',15.5,`O'Brien, Mrs. Thomas (Johanna "Hannah" Godfrey)`],
+      [188,1,1,'m',45,'S',26.55,`Romaine, Mr. Charles Hallace ("Mr C Rolmane")`],
+      [189,0,3,'m',40,'Q',15.5,`Bourke, Mr. John`],
+      [190,0,3,'m',36,'S',7.8958,`Turcin, Mr. Stjepan`],
+      [191,1,2,'f',32,'S',13,`Pinsky, Mrs. (Rosa)`],
+      [192,0,2,'m',19,'S',13,`Carbines, Mr. William`],
+      [193,1,3,'f',19,'S',7.8542,`Andersen-Jensen, Miss. Carla Christine Nielsine`],
+      [194,1,2,'m',3,'S',26,`Navratil, Master. Michel M`],
+      [195,1,1,'f',44,'C',27.7208,`Brown, Mrs. James Joseph (Margaret Tobin)`],
+      [196,1,1,'f',58,'C',146.5208,`Lurette, Miss. Elise`],
+      [197,0,3,'m',null,'Q',7.75,`Mernagh, Mr. Robert`],
+      [198,0,3,'m',42,'S',8.4042,`Olsen, Mr. Karl Siegwart Andreas`],
+      [199,1,3,'f',null,'Q',7.75,`Madigan, Miss. Margaret "Maggie"`],
+      [200,0,2,'f',24,'S',13,`Yrois, Miss. Henriette ("Mrs Harbeck")`],
+      [201,0,3,'m',28,'S',9.5,`Vande Walle, Mr. Nestor Cyriel`],
+      [202,0,3,'m',null,'S',69.55,`Sage, Mr. Frederick`],
+      [203,0,3,'m',34,'S',6.4958,`Johanson, Mr. Jakob Alfred`],
+      [204,0,3,'m',45.5,'C',7.225,`Youseff, Mr. Gerious`],
+      [205,1,3,'m',18,'S',8.05,`Cohen, Mr. Gurshon "Gus"`],
+      [206,0,3,'f',2,'S',10.4625,`Strom, Miss. Telma Matilda`],
+      [207,0,3,'m',32,'S',15.85,`Backstrom, Mr. Karl Alfred`],
+      [208,1,3,'m',26,'C',18.7875,`Albimona, Mr. Nassef Cassem`],
+      [209,1,3,'f',16,'Q',7.75,`Carr, Miss. Helen "Ellen"`],
+      [210,1,1,'m',40,'C',31,`Blank, Mr. Henry`],
+      [211,0,3,'m',24,'S',7.05,`Ali, Mr. Ahmed`],
+      [212,1,2,'f',35,'S',21,`Cameron, Miss. Clear Annie`],
+      [213,0,3,'m',22,'S',7.25,`Perkin, Mr. John Henry`],
+      [214,0,2,'m',30,'S',13,`Givard, Mr. Hans Kristensen`],
+      [215,0,3,'m',null,'Q',7.75,`Kiernan, Mr. Philip`],
+      [216,1,1,'f',31,'C',113.275,`Newell, Miss. Madeleine`],
+      [217,1,3,'f',27,'S',7.925,`Honkanen, Miss. Eliina`],
+      [218,0,2,'m',42,'S',27,`Jacobsohn, Mr. Sidney Samuel`],
+      [219,1,1,'f',32,'C',76.2917,`Bazzani, Miss. Albina`],
+      [220,0,2,'m',30,'S',10.5,`Harris, Mr. Walter`],
+      [221,1,3,'m',16,'S',8.05,`Sunderland, Mr. Victor Francis`],
+      [222,0,2,'m',27,'S',13,`Bracken, Mr. James H`],
+      [223,0,3,'m',51,'S',8.05,`Green, Mr. George Henry`],
+      [224,0,3,'m',null,'S',7.8958,`Nenkoff, Mr. Christo`],
+      [225,1,1,'m',38,'S',90,`Hoyt, Mr. Frederick Maxfield`],
+      [226,0,3,'m',22,'S',9.35,`Berglund, Mr. Karl Ivar Sven`],
+      [227,1,2,'m',19,'S',10.5,`Mellors, Mr. William John`],
+      [228,0,3,'m',20.5,'S',7.25,`Lovell, Mr. John Hall ("Henry")`],
+      [229,0,2,'m',18,'S',13,`Fahlstrom, Mr. Arne Jonas`],
+      [230,0,3,'f',null,'S',25.4667,`Lefebre, Miss. Mathilde`],
+      [231,1,1,'f',35,'S',83.475,`Harris, Mrs. Henry Birkhardt (Irene Wallach)`],
+      [232,0,3,'m',29,'S',7.775,`Larsson, Mr. Bengt Edvin`],
+      [233,0,2,'m',59,'S',13.5,`Sjostedt, Mr. Ernst Adolf`],
+      [234,1,3,'f',5,'S',31.3875,`Asplund, Miss. Lillian Gertrud`],
+      [235,0,2,'m',24,'S',10.5,`Leyson, Mr. Robert William Norman`],
+      [236,0,3,'f',null,'S',7.55,`Harknett, Miss. Alice Phoebe`],
+      [237,0,2,'m',44,'S',26,`Hold, Mr. Stephen`],
+      [238,1,2,'f',8,'S',26.25,`Collyer, Miss. Marjorie "Lottie"`],
+      [239,0,2,'m',19,'S',10.5,`Pengelly, Mr. Frederick William`],
+      [240,0,2,'m',33,'S',12.275,`Hunt, Mr. George Henry`],
+      [241,0,3,'f',null,'C',14.4542,`Zabour, Miss. Thamine`],
+      [242,1,3,'f',null,'Q',15.5,`Murphy, Miss. Katherine "Kate"`],
+      [243,0,2,'m',29,'S',10.5,`Coleridge, Mr. Reginald Charles`],
+      [244,0,3,'m',22,'S',7.125,`Maenpaa, Mr. Matti Alexanteri`],
+      [245,0,3,'m',30,'C',7.225,`Attalah, Mr. Sleiman`],
+      [246,0,1,'m',44,'Q',90,`Minahan, Dr. William Edward`],
+      [247,0,3,'f',25,'S',7.775,`Lindahl, Miss. Agda Thorilda Viktoria`],
+      [248,1,2,'f',24,'S',14.5,`Hamalainen, Mrs. William (Anna)`],
+      [249,1,1,'m',37,'S',52.5542,`Beckwith, Mr. Richard Leonard`],
+      [250,0,2,'m',54,'S',26,`Carter, Rev. Ernest Courtenay`],
+      [251,0,3,'m',null,'S',7.25,`Reed, Mr. James George`],
+      [252,0,3,'f',29,'S',10.4625,`Strom, Mrs. Wilhelm (Elna Matilda Persson)`],
+      [253,0,1,'m',62,'S',26.55,`Stead, Mr. William Thomas`],
+      [254,0,3,'m',30,'S',16.1,`Lobb, Mr. William Arthur`],
+      [255,0,3,'f',41,'S',20.2125,`Rosblom, Mrs. Viktor (Helena Wilhelmina)`],
+      [256,1,3,'f',29,'C',15.2458,`Touma, Mrs. Darwis (Hanne Youssef Razi)`],
+      [257,1,1,'f',null,'C',79.2,`Thorne, Mrs. Gertrude Maybelle`],
+      [258,1,1,'f',30,'S',86.5,`Cherry, Miss. Gladys`],
+      [259,1,1,'f',35,'C',512.3292,`Ward, Miss. Anna`],
+      [260,1,2,'f',50,'S',26,`Parrish, Mrs. (Lutie Davis)`],
+      [261,0,3,'m',null,'Q',7.75,`Smith, Mr. Thomas`],
+      [262,1,3,'m',3,'S',31.3875,`Asplund, Master. Edvin Rojj Felix`],
+      [263,0,1,'m',52,'S',79.65,`Taussig, Mr. Emil`],
+      [264,0,1,'m',40,'S',0,`Harrison, Mr. William`],
+      [265,0,3,'f',null,'Q',7.75,`Henry, Miss. Delia`],
+      [266,0,2,'m',36,'S',10.5,`Reeves, Mr. David`],
+      [267,0,3,'m',16,'S',39.6875,`Panula, Mr. Ernesti Arvid`],
+      [268,1,3,'m',25,'S',7.775,`Persson, Mr. Ernst Ulrik`],
+      [269,1,1,'f',58,'S',153.4625,`Graham, Mrs. William Thompson (Edith Junkins)`],
+      [270,1,1,'f',35,'S',135.6333,`Bissette, Miss. Amelia`],
+      [271,0,1,'m',null,'S',31,`Cairns, Mr. Alexander`],
+      [272,1,3,'m',25,'S',0,`Tornquist, Mr. William Henry`],
+      [273,1,2,'f',41,'S',19.5,`Mellinger, Mrs. (Elizabeth Anne Maidment)`],
+      [274,0,1,'m',37,'C',29.7,`Natsch, Mr. Charles H`],
+      [275,1,3,'f',null,'Q',7.75,`Healy, Miss. Hanora "Nora"`],
+      [276,1,1,'f',63,'S',77.9583,`Andrews, Miss. Kornelia Theodosia`],
+      [277,0,3,'f',45,'S',7.75,`Lindblom, Miss. Augusta Charlotta`],
+      [278,0,2,'m',null,'S',0,`Parkes, Mr. Francis "Frank"`],
+      [279,0,3,'m',7,'Q',29.125,`Rice, Master. Eric`],
+      [280,1,3,'f',35,'S',20.25,`Abbott, Mrs. Stanton (Rosa Hunt)`],
+      [281,0,3,'m',65,'Q',7.75,`Duane, Mr. Frank`],
+      [282,0,3,'m',28,'S',7.8542,`Olsson, Mr. Nils Johan Goransson`],
+      [283,0,3,'m',16,'S',9.5,`de Pelsmaeker, Mr. Alfons`],
+      [284,1,3,'m',19,'S',8.05,`Dorking, Mr. Edward Arthur`],
+      [285,0,1,'m',null,'S',26,`Smith, Mr. Richard William`],
+      [286,0,3,'m',33,'C',8.6625,`Stankovic, Mr. Ivan`],
+      [287,1,3,'m',30,'S',9.5,`de Mulder, Mr. Theodore`],
+      [288,0,3,'m',22,'S',7.8958,`Naidenoff, Mr. Penko`],
+      [289,1,2,'m',42,'S',13,`Hosono, Mr. Masabumi`],
+      [290,1,3,'f',22,'Q',7.75,`Connolly, Miss. Kate`],
+      [291,1,1,'f',26,'S',78.85,`Barber, Miss. Ellen "Nellie"`],
+      [292,1,1,'f',19,'C',91.0792,`Bishop, Mrs. Dickinson H (Helen Walton)`],
+      [293,0,2,'m',36,'C',12.875,`Levy, Mr. Rene Jacques`],
+      [294,0,3,'f',24,'S',8.85,`Haas, Miss. Aloisia`],
+      [295,0,3,'m',24,'S',7.8958,`Mineff, Mr. Ivan`],
+      [296,0,1,'m',null,'C',27.7208,`Lewy, Mr. Ervin G`],
+      [297,0,3,'m',23.5,'C',7.2292,`Hanna, Mr. Mansour`],
+      [298,0,1,'f',2,'S',151.55,`Allison, Miss. Helen Loraine`],
+      [299,1,1,'m',null,'S',30.5,`Saalfeld, Mr. Adolphe`],
+      [300,1,1,'f',50,'C',247.5208,`Baxter, Mrs. James (Helene DeLaudeniere Chaput)`],
+      [301,1,3,'f',null,'Q',7.75,`Kelly, Miss. Anna Katherine "Annie Kate"`],
+      [302,1,3,'m',null,'Q',23.25,`McCoy, Mr. Bernard`],
+      [303,0,3,'m',19,'S',0,`Johnson, Mr. William Cahoone Jr`],
+      [304,1,2,'f',null,'Q',12.35,`Keane, Miss. Nora A`],
+      [305,0,3,'m',null,'S',8.05,`Williams, Mr. Howard Hugh "Harry"`],
+      [306,1,1,'m',0.92,'S',151.55,`Allison, Master. Hudson Trevor`],
+      [307,1,1,'f',null,'C',110.8833,`Fleming, Miss. Margaret`],
+      [308,1,1,'f',17,'C',108.9,`Penasco y Castellana, Mrs. Victor de Satode (Maria Josefa Perez de Soto y Vallejo)`],
+      [309,0,2,'m',30,'C',24,`Abelson, Mr. Samuel`],
+      [310,1,1,'f',30,'C',56.9292,`Francatelli, Miss. Laura Mabel`],
+      [311,1,1,'f',24,'C',83.1583,`Hays, Miss. Margaret Bechstein`],
+      [312,1,1,'f',18,'C',262.375,`Ryerson, Miss. Emily Borie`],
+      [313,0,2,'f',26,'S',26,`Lahtinen, Mrs. William (Anna Sylfven)`],
+      [314,0,3,'m',28,'S',7.8958,`Hendekovic, Mr. Ignjac`],
+      [315,0,2,'m',43,'S',26.25,`Hart, Mr. Benjamin`],
+      [316,1,3,'f',26,'S',7.8542,`Nilsson, Miss. Helmina Josefina`],
+      [317,1,2,'f',24,'S',26,`Kantor, Mrs. Sinai (Miriam Sternin)`],
+      [318,0,2,'m',54,'S',14,`Moraweck, Dr. Ernest`],
+      [319,1,1,'f',31,'S',164.8667,`Wick, Miss. Mary Natalie`],
+      [320,1,1,'f',40,'C',134.5,`Spedden, Mrs. Frederic Oakley (Margaretta Corning Stone)`],
+      [321,0,3,'m',22,'S',7.25,`Dennis, Mr. Samuel`],
+      [322,0,3,'m',27,'S',7.8958,`Danoff, Mr. Yoto`],
+      [323,1,2,'f',30,'Q',12.35,`Slayter, Miss. Hilda Mary`],
+      [324,1,2,'f',22,'S',29,`Caldwell, Mrs. Albert Francis (Sylvia Mae Harbaugh)`],
+      [325,0,3,'m',null,'S',69.55,`Sage, Mr. George John Jr`],
+      [326,1,1,'f',36,'C',135.6333,`Young, Miss. Marie Grice`],
+      [327,0,3,'m',61,'S',6.2375,`Nysveen, Mr. Johan Hansen`],
+      [328,1,2,'f',36,'S',13,`Ball, Mrs. (Ada E Hall)`],
+      [329,1,3,'f',31,'S',20.525,`Goldsmith, Mrs. Frank John (Emily Alice Brown)`],
+      [330,1,1,'f',16,'C',57.9792,`Hippach, Miss. Jean Gertrude`],
+      [331,1,3,'f',null,'Q',23.25,`McCoy, Miss. Agnes`],
+      [332,0,1,'m',45.5,'S',28.5,`Partner, Mr. Austen`],
+      [333,0,1,'m',38,'S',153.4625,`Graham, Mr. George Edward`],
+      [334,0,3,'m',16,'S',18,`Vander Planke, Mr. Leo Edmondus`],
+      [335,1,1,'f',null,'C',133.65,`Frauenthal, Mrs. Henry William (Clara Heinsheimer)`],
+      [336,0,3,'m',null,'S',7.8958,`Denkoff, Mr. Mitto`],
+      [337,0,1,'m',29,'S',66.6,`Pears, Mr. Thomas Clinton`],
+      [338,1,1,'f',41,'C',134.5,`Burns, Miss. Elizabeth Margaret`],
+      [339,1,3,'m',45,'S',8.05,`Dahl, Mr. Karl Edwart`],
+      [340,0,1,'m',45,'S',35.5,`Blackwell, Mr. Stephen Weart`],
+      [341,1,2,'m',2,'S',26,`Navratil, Master. Edmond Roger`],
+      [342,1,1,'f',24,'S',263,`Fortune, Miss. Alice Elizabeth`],
+      [343,0,2,'m',28,'S',13,`Collander, Mr. Erik Gustaf`],
+      [344,0,2,'m',25,'S',13,`Sedgwick, Mr. Charles Frederick Waddington`],
+      [345,0,2,'m',36,'S',13,`Fox, Mr. Stanley Hubert`],
+      [346,1,2,'f',24,'S',13,`Brown, Miss. Amelia "Mildred"`],
+      [347,1,2,'f',40,'S',13,`Smith, Miss. Marion Elsie`],
+      [348,1,3,'f',null,'S',16.1,`Davison, Mrs. Thomas Henry (Mary E Finck)`],
+      [349,1,3,'m',3,'S',15.9,`Coutts, Master. William Loch "William"`],
+      [350,0,3,'m',42,'S',8.6625,`Dimic, Mr. Jovan`],
+      [351,0,3,'m',23,'S',9.225,`Odahl, Mr. Nils Martin`],
+      [352,0,1,'m',null,'S',35,`Williams-Lambert, Mr. Fletcher Fellows`],
+      [353,0,3,'m',15,'C',7.2292,`Elias, Mr. Tannous`],
+      [354,0,3,'m',25,'S',17.8,`Arnold-Franchi, Mr. Josef`],
+      [355,0,3,'m',null,'C',7.225,`Yousif, Mr. Wazli`],
+      [356,0,3,'m',28,'S',9.5,`Vanden Steen, Mr. Leo Peter`],
+      [357,1,1,'f',22,'S',55,`Bowerman, Miss. Elsie Edith`],
+      [358,0,2,'f',38,'S',13,`Funk, Miss. Annie Clemmer`],
+      [359,1,3,'f',null,'Q',7.8792,`McGovern, Miss. Mary`],
+      [360,1,3,'f',null,'Q',7.8792,`Mockler, Miss. Helen Mary "Ellie"`],
+      [361,0,3,'m',40,'S',27.9,`Skoog, Mr. Wilhelm`],
+      [362,0,2,'m',29,'C',27.7208,`del Carlo, Mr. Sebastiano`],
+      [363,0,3,'f',45,'C',14.4542,`Barbara, Mrs. (Catherine David)`],
+      [364,0,3,'m',35,'S',7.05,`Asim, Mr. Adola`],
+      [365,0,3,'m',null,'Q',15.5,`O'Brien, Mr. Thomas`],
+      [366,0,3,'m',30,'S',7.25,`Adahl, Mr. Mauritz Nils Martin`],
+      [367,1,1,'f',60,'C',75.25,`Warren, Mrs. Frank Manley (Anna Sophia Atkinson)`],
+      [368,1,3,'f',null,'C',7.2292,`Moussa, Mrs. (Mantoura Boulos)`],
+      [369,1,3,'f',null,'Q',7.75,`Jermyn, Miss. Annie`],
+      [370,1,1,'f',24,'C',69.3,`Aubart, Mme. Leontine Pauline`],
+      [371,1,1,'m',25,'C',55.4417,`Harder, Mr. George Achilles`],
+      [372,0,3,'m',18,'S',6.4958,`Wiklund, Mr. Jakob Alfred`],
+      [373,0,3,'m',19,'S',8.05,`Beavan, Mr. William Thomas`],
+      [374,0,1,'m',22,'C',135.6333,`Ringhini, Mr. Sante`],
+      [375,0,3,'f',3,'S',21.075,`Palsson, Miss. Stina Viola`],
+      [376,1,1,'f',null,'C',82.1708,`Meyer, Mrs. Edgar Joseph (Leila Saks)`],
+      [377,1,3,'f',22,'S',7.25,`Landergren, Miss. Aurora Adelia`],
+      [378,0,1,'m',27,'C',211.5,`Widener, Mr. Harry Elkins`],
+      [379,0,3,'m',20,'C',4.0125,`Betros, Mr. Tannous`],
+      [380,0,3,'m',19,'S',7.775,`Gustafsson, Mr. Karl Gideon`],
+      [381,1,1,'f',42,'C',227.525,`Bidois, Miss. Rosalie`],
+      [382,1,3,'f',1,'C',15.7417,`Nakid, Miss. Maria ("Mary")`],
+      [383,0,3,'m',32,'S',7.925,`Tikkanen, Mr. Juho`],
+      [384,1,1,'f',35,'S',52,`Holverson, Mrs. Alexander Oskar (Mary Aline Towner)`],
+      [385,0,3,'m',null,'S',7.8958,`Plotcharsky, Mr. Vasil`],
+      [386,0,2,'m',18,'S',73.5,`Davies, Mr. Charles Henry`],
+      [387,0,3,'m',1,'S',46.9,`Goodwin, Master. Sidney Leonard`],
+      [388,1,2,'f',36,'S',13,`Buss, Miss. Kate`],
+      [389,0,3,'m',null,'Q',7.7292,`Sadlier, Mr. Matthew`],
+      [390,1,2,'f',17,'C',12,`Lehmann, Miss. Bertha`],
+      [391,1,1,'m',36,'S',120,`Carter, Mr. William Ernest`],
+      [392,1,3,'m',21,'S',7.7958,`Jansson, Mr. Carl Olof`],
+      [393,0,3,'m',28,'S',7.925,`Gustafsson, Mr. Johan Birger`],
+      [394,1,1,'f',23,'C',113.275,`Newell, Miss. Marjorie`],
+      [395,1,3,'f',24,'S',16.7,`Sandstrom, Mrs. Hjalmar (Agnes Charlotta Bengtsson)`],
+      [396,0,3,'m',22,'S',7.7958,`Johansson, Mr. Erik`],
+      [397,0,3,'f',31,'S',7.8542,`Olsson, Miss. Elina`],
+      [398,0,2,'m',46,'S',26,`McKane, Mr. Peter David`],
+      [399,0,2,'m',23,'S',10.5,`Pain, Dr. Alfred`],
+      [400,1,2,'f',28,'S',12.65,`Trout, Mrs. William H (Jessie L)`],
+      [401,1,3,'m',39,'S',7.925,`Niskanen, Mr. Juha`],
+      [402,0,3,'m',26,'S',8.05,`Adams, Mr. John`],
+      [403,0,3,'f',21,'S',9.825,`Jussila, Miss. Mari Aina`],
+      [404,0,3,'m',28,'S',15.85,`Hakkarainen, Mr. Pekka Pietari`],
+      [405,0,3,'f',20,'S',8.6625,`Oreskovic, Miss. Marija`],
+      [406,0,2,'m',34,'S',21,`Gale, Mr. Shadrach`],
+      [407,0,3,'m',51,'S',7.75,`Widegren, Mr. Carl/Charles Peter`],
+      [408,1,2,'m',3,'S',18.75,`Richards, Master. William Rowe`],
+      [409,0,3,'m',21,'S',7.775,`Birkeland, Mr. Hans Martin Monsen`],
+      [410,0,3,'f',null,'S',25.4667,`Lefebre, Miss. Ida`],
+      [411,0,3,'m',null,'S',7.8958,`Sdycoff, Mr. Todor`],
+      [412,0,3,'m',null,'Q',6.8583,`Hart, Mr. Henry`],
+      [413,1,1,'f',33,'Q',90,`Minahan, Miss. Daisy E`],
+      [414,0,2,'m',null,'S',0,`Cunningham, Mr. Alfred Fleming`],
+      [415,1,3,'m',44,'S',7.925,`Sundman, Mr. Johan Julian`],
+      [416,0,3,'f',null,'S',8.05,`Meek, Mrs. Thomas (Annie Louise Rowley)`],
+      [417,1,2,'f',34,'S',32.5,`Drew, Mrs. James Vivian (Lulu Thorne Christian)`],
+      [418,1,2,'f',18,'S',13,`Silven, Miss. Lyyli Karoliina`],
+      [419,0,2,'m',30,'S',13,`Matthews, Mr. William John`],
+      [420,0,3,'f',10,'S',24.15,`Van Impe, Miss. Catharina`],
+      [421,0,3,'m',null,'C',7.8958,`Gheorgheff, Mr. Stanio`],
+      [422,0,3,'m',21,'Q',7.7333,`Charters, Mr. David`],
+      [423,0,3,'m',29,'S',7.875,`Zimmerman, Mr. Leo`],
+      [424,0,3,'f',28,'S',14.4,`Danbom, Mrs. Ernst Gilbert (Anna Sigrid Maria Brogren)`],
+      [425,0,3,'m',18,'S',20.2125,`Rosblom, Mr. Viktor Richard`],
+      [426,0,3,'m',null,'S',7.25,`Wiseman, Mr. Phillippe`],
+      [427,1,2,'f',28,'S',26,`Clarke, Mrs. Charles V (Ada Maria Winfield)`],
+      [428,1,2,'f',19,'S',26,`Phillips, Miss. Kate Florence ("Mrs Kate Louise Phillips Marshall")`],
+      [429,0,3,'m',null,'Q',7.75,`Flynn, Mr. James`],
+      [430,1,3,'m',32,'S',8.05,`Pickard, Mr. Berk (Berk Trembisky)`],
+      [431,1,1,'m',28,'S',26.55,`Bjornstrom-Steffansson, Mr. Mauritz Hakan`],
+      [432,1,3,'f',null,'S',16.1,`Thorneycroft, Mrs. Percival (Florence Kate White)`],
+      [433,1,2,'f',42,'S',26,`Louch, Mrs. Charles Alexander (Alice Adelaide Slow)`],
+      [434,0,3,'m',17,'S',7.125,`Kallio, Mr. Nikolai Erland`],
+      [435,0,1,'m',50,'S',55.9,`Silvey, Mr. William Baird`],
+      [436,1,1,'f',14,'S',120,`Carter, Miss. Lucile Polk`],
+      [437,0,3,'f',21,'S',34.375,`Ford, Miss. Doolina Margaret "Daisy"`],
+      [438,1,2,'f',24,'S',18.75,`Richards, Mrs. Sidney (Emily Hocking)`],
+      [439,0,1,'m',64,'S',263,`Fortune, Mr. Mark`],
+      [440,0,2,'m',31,'S',10.5,`Kvillner, Mr. Johan Henrik Johannesson`],
+      [441,1,2,'f',45,'S',26.25,`Hart, Mrs. Benjamin (Esther Ada Bloomfield)`],
+      [442,0,3,'m',20,'S',9.5,`Hampe, Mr. Leon`],
+      [443,0,3,'m',25,'S',7.775,`Petterson, Mr. Johan Emil`],
+      [444,1,2,'f',28,'S',13,`Reynaldo, Ms. Encarnacion`],
+      [445,1,3,'m',null,'S',8.1125,`Johannesen-Bratthammer, Mr. Bernt`],
+      [446,1,1,'m',4,'S',81.8583,`Dodge, Master. Washington`],
+      [447,1,2,'f',13,'S',19.5,`Mellinger, Miss. Madeleine Violet`],
+      [448,1,1,'m',34,'S',26.55,`Seward, Mr. Frederic Kimber`],
+      [449,1,3,'f',5,'C',19.2583,`Baclini, Miss. Marie Catherine`],
+      [450,1,1,'m',52,'S',30.5,`Peuchen, Major. Arthur Godfrey`],
+      [451,0,2,'m',36,'S',27.75,`West, Mr. Edwy Arthur`],
+      [452,0,3,'m',null,'S',19.9667,`Hagland, Mr. Ingvald Olai Olsen`],
+      [453,0,1,'m',30,'C',27.75,`Foreman, Mr. Benjamin Laventall`],
+      [454,1,1,'m',49,'C',89.1042,`Goldenberg, Mr. Samuel L`],
+      [455,0,3,'m',null,'S',8.05,`Peduzzi, Mr. Joseph`],
+      [456,1,3,'m',29,'C',7.8958,`Jalsevac, Mr. Ivan`],
+      [457,0,1,'m',65,'S',26.55,`Millet, Mr. Francis Davis`],
+      [458,1,1,'f',null,'S',51.8625,`Kenyon, Mrs. Frederick R (Marion)`],
+      [459,1,2,'f',50,'S',10.5,`Toomey, Miss. Ellen`],
+      [460,0,3,'m',null,'Q',7.75,`O'Connor, Mr. Maurice`],
+      [461,1,1,'m',48,'S',26.55,`Anderson, Mr. Harry`],
+      [462,0,3,'m',34,'S',8.05,`Morley, Mr. William`],
+      [463,0,1,'m',47,'S',38.5,`Gee, Mr. Arthur H`],
+      [464,0,2,'m',48,'S',13,`Milling, Mr. Jacob Christian`],
+      [465,0,3,'m',null,'S',8.05,`Maisner, Mr. Simon`],
+      [466,0,3,'m',38,'S',7.05,`Goncalves, Mr. Manuel Estanslas`],
+      [467,0,2,'m',null,'S',0,`Campbell, Mr. William`],
+      [468,0,1,'m',56,'S',26.55,`Smart, Mr. John Montgomery`],
+      [469,0,3,'m',null,'Q',7.725,`Scanlan, Mr. James`],
+      [470,1,3,'f',0.75,'C',19.2583,`Baclini, Miss. Helene Barbara`],
+      [471,0,3,'m',null,'S',7.25,`Keefe, Mr. Arthur`],
+      [472,0,3,'m',38,'S',8.6625,`Cacic, Mr. Luka`],
+      [473,1,2,'f',33,'S',27.75,`West, Mrs. Edwy Arthur (Ada Mary Worth)`],
+      [474,1,2,'f',23,'C',13.7917,`Jerwan, Mrs. Amin S (Marie Marthe Thuillard)`],
+      [475,0,3,'f',22,'S',9.8375,`Strandberg, Miss. Ida Sofia`],
+      [476,0,1,'m',null,'S',52,`Clifford, Mr. George Quincy`],
+      [477,0,2,'m',34,'S',21,`Renouf, Mr. Peter Henry`],
+      [478,0,3,'m',29,'S',7.0458,`Braund, Mr. Lewis Richard`],
+      [479,0,3,'m',22,'S',7.5208,`Karlsson, Mr. Nils August`],
+      [480,1,3,'f',2,'S',12.2875,`Hirvonen, Miss. Hildur E`],
+      [481,0,3,'m',9,'S',46.9,`Goodwin, Master. Harold Victor`],
+      [482,0,2,'m',null,'S',0,`Frost, Mr. Anthony Wood "Archie"`],
+      [483,0,3,'m',50,'S',8.05,`Rouse, Mr. Richard Henry`],
+      [484,1,3,'f',63,'S',9.5875,`Turkula, Mrs. (Hedwig)`],
+      [485,1,1,'m',25,'C',91.0792,`Bishop, Mr. Dickinson H`],
+      [486,0,3,'f',null,'S',25.4667,`Lefebre, Miss. Jeannie`],
+      [487,1,1,'f',35,'S',90,`Hoyt, Mrs. Frederick Maxfield (Jane Anne Forby)`],
+      [488,0,1,'m',58,'S',29.7,`Kent, Mr. Edward Austin`],
+      [489,0,3,'m',30,'S',8.05,`Somerton, Mr. Francis William`],
+      [490,1,3,'m',9,'S',15.9,`Coutts, Master. Eden Leslie "Neville"`],
+      [491,0,3,'m',null,'S',19.9667,`Hagland, Mr. Konrad Mathias Reiersen`],
+      [492,0,3,'m',21,'S',7.25,`Windelov, Mr. Einar`],
+      [493,0,1,'m',55,'S',30.5,`Molson, Mr. Harry Markland`],
+      [494,0,1,'m',71,'C',49.5042,`Artagaveytia, Mr. Ramon`],
+      [495,0,3,'m',21,'S',8.05,`Stanley, Mr. Edward Roland`],
+      [496,0,3,'m',null,'C',14.4583,`Yousseff, Mr. Gerious`],
+      [497,1,1,'f',54,'C',78.2667,`Eustis, Miss. Elizabeth Mussey`],
+      [498,0,3,'m',null,'S',15.1,`Shellard, Mr. Frederick William`],
+      [499,0,1,'f',25,'S',151.55,`Allison, Mrs. Hudson J C (Bessie Waldo Daniels)`],
+      [500,0,3,'m',24,'S',7.7958,`Svensson, Mr. Olof`],
+      [501,0,3,'m',17,'S',8.6625,`Calic, Mr. Petar`],
+      [502,0,3,'f',21,'Q',7.75,`Canavan, Miss. Mary`],
+      [503,0,3,'f',null,'Q',7.6292,`O'Sullivan, Miss. Bridget Mary`],
+      [504,0,3,'f',37,'S',9.5875,`Laitinen, Miss. Kristina Sofia`],
+      [505,1,1,'f',16,'S',86.5,`Maioni, Miss. Roberta`],
+      [506,0,1,'m',18,'C',108.9,`Penasco y Castellana, Mr. Victor de Satode`],
+      [507,1,2,'f',33,'S',26,`Quick, Mrs. Frederick Charles (Jane Richards)`],
+      [508,1,1,'m',null,'S',26.55,`Bradley, Mr. George ("George Arthur Brayton")`],
+      [509,0,3,'m',28,'S',22.525,`Olsen, Mr. Henry Margido`],
+      [510,1,3,'m',26,'S',56.4958,`Lang, Mr. Fang`],
+      [511,1,3,'m',29,'Q',7.75,`Daly, Mr. Eugene Patrick`],
+      [512,0,3,'m',null,'S',8.05,`Webber, Mr. James`],
+      [513,1,1,'m',36,'S',26.2875,`McGough, Mr. James Robert`],
+      [514,1,1,'f',54,'C',59.4,`Rothschild, Mrs. Martin (Elizabeth L. Barrett)`],
+      [515,0,3,'m',24,'S',7.4958,`Coleff, Mr. Satio`],
+      [516,0,1,'m',47,'S',34.0208,`Walker, Mr. William Anderson`],
+      [517,1,2,'f',34,'S',10.5,`Lemore, Mrs. (Amelia Milley)`],
+      [518,0,3,'m',null,'Q',24.15,`Ryan, Mr. Patrick`],
+      [519,1,2,'f',36,'S',26,`Angle, Mrs. William A (Florence "Mary" Agnes Hughes)`],
+      [520,0,3,'m',32,'S',7.8958,`Pavlovic, Mr. Stefo`],
+      [521,1,1,'f',30,'S',93.5,`Perreault, Miss. Anne`],
+      [522,0,3,'m',22,'S',7.8958,`Vovk, Mr. Janko`],
+      [523,0,3,'m',null,'C',7.225,`Lahoud, Mr. Sarkis`],
+      [524,1,1,'f',44,'C',57.9792,`Hippach, Mrs. Louis Albert (Ida Sophia Fischer)`],
+      [525,0,3,'m',null,'C',7.2292,`Kassem, Mr. Fared`],
+      [526,0,3,'m',40.5,'Q',7.75,`Farrell, Mr. James`],
+      [527,1,2,'f',50,'S',10.5,`Ridsdale, Miss. Lucy`],
+      [528,0,1,'m',null,'S',221.7792,`Farthing, Mr. John`],
+      [529,0,3,'m',39,'S',7.925,`Salonen, Mr. Johan Werner`],
+      [530,0,2,'m',23,'S',11.5,`Hocking, Mr. Richard George`],
+      [531,1,2,'f',2,'S',26,`Quick, Miss. Phyllis May`],
+      [532,0,3,'m',null,'C',7.2292,`Toufik, Mr. Nakli`],
+      [533,0,3,'m',17,'C',7.2292,`Elias, Mr. Joseph Jr`],
+      [534,1,3,'f',null,'C',22.3583,`Peter, Mrs. Catherine (Catherine Rizk)`],
+      [535,0,3,'f',30,'S',8.6625,`Cacic, Miss. Marija`],
+      [536,1,2,'f',7,'S',26.25,`Hart, Miss. Eva Miriam`],
+      [537,0,1,'m',45,'S',26.55,`Butt, Major. Archibald Willingham`],
+      [538,1,1,'f',30,'C',106.425,`LeRoy, Miss. Bertha`],
+      [539,0,3,'m',null,'S',14.5,`Risien, Mr. Samuel Beard`],
+      [540,1,1,'f',22,'C',49.5,`Frolicher, Miss. Hedwig Margaritha`],
+      [541,1,1,'f',36,'S',71,`Crosby, Miss. Harriet R`],
+      [542,0,3,'f',9,'S',31.275,`Andersson, Miss. Ingeborg Constanzia`],
+      [543,0,3,'f',11,'S',31.275,`Andersson, Miss. Sigrid Elisabeth`],
+      [544,1,2,'m',32,'S',26,`Beane, Mr. Edward`],
+      [545,0,1,'m',50,'C',106.425,`Douglas, Mr. Walter Donald`],
+      [546,0,1,'m',64,'S',26,`Nicholson, Mr. Arthur Ernest`],
+      [547,1,2,'f',19,'S',26,`Beane, Mrs. Edward (Ethel Clarke)`],
+      [548,1,2,'m',null,'C',13.8625,`Padro y Manent, Mr. Julian`],
+      [549,0,3,'m',33,'S',20.525,`Goldsmith, Mr. Frank John`],
+      [550,1,2,'m',8,'S',36.75,`Davies, Master. John Morgan Jr`],
+      [551,1,1,'m',17,'C',110.8833,`Thayer, Mr. John Borland Jr`],
+      [552,0,2,'m',27,'S',26,`Sharp, Mr. Percival James R`],
+      [553,0,3,'m',null,'Q',7.8292,`O'Brien, Mr. Timothy`],
+      [554,1,3,'m',22,'C',7.225,`Leeni, Mr. Fahim ("Philip Zenni")`],
+      [555,1,3,'f',22,'S',7.775,`Ohman, Miss. Velin`],
+      [556,0,1,'m',62,'S',26.55,`Wright, Mr. George`],
+      [557,1,1,'f',48,'C',39.6,`Duff Gordon, Lady. (Lucille Christiana Sutherland) ("Mrs Morgan")`],
+      [558,0,1,'m',null,'C',227.525,`Robbins, Mr. Victor`],
+      [559,1,1,'f',39,'S',79.65,`Taussig, Mrs. Emil (Tillie Mandelbaum)`],
+      [560,1,3,'f',36,'S',17.4,`de Messemaeker, Mrs. Guillaume Joseph (Emma)`],
+      [561,0,3,'m',null,'Q',7.75,`Morrow, Mr. Thomas Rowan`],
+      [562,0,3,'m',40,'S',7.8958,`Sivic, Mr. Husein`],
+      [563,0,2,'m',28,'S',13.5,`Norman, Mr. Robert Douglas`],
+      [564,0,3,'m',null,'S',8.05,`Simmons, Mr. John`],
+      [565,0,3,'f',null,'S',8.05,`Meanwell, Miss. (Marion Ogden)`],
+      [566,0,3,'m',24,'S',24.15,`Davies, Mr. Alfred J`],
+      [567,0,3,'m',19,'S',7.8958,`Stoytcheff, Mr. Ilia`],
+      [568,0,3,'f',29,'S',21.075,`Palsson, Mrs. Nils (Alma Cornelia Berglund)`],
+      [569,0,3,'m',null,'C',7.2292,`Doharr, Mr. Tannous`],
+      [570,1,3,'m',32,'S',7.8542,`Jonsson, Mr. Carl`],
+      [571,1,2,'m',62,'S',10.5,`Harris, Mr. George`],
+      [572,1,1,'f',53,'S',51.4792,`Appleton, Mrs. Edward Dale (Charlotte Lamson)`],
+      [573,1,1,'m',36,'S',26.3875,`Flynn, Mr. John Irwin ("Irving")`],
+      [574,1,3,'f',null,'Q',7.75,`Kelly, Miss. Mary`],
+      [575,0,3,'m',16,'S',8.05,`Rush, Mr. Alfred George John`],
+      [576,0,3,'m',19,'S',14.5,`Patchett, Mr. George`],
+      [577,1,2,'f',34,'S',13,`Garside, Miss. Ethel`],
+      [578,1,1,'f',39,'S',55.9,`Silvey, Mrs. William Baird (Alice Munger)`],
+      [579,0,3,'f',null,'C',14.4583,`Caram, Mrs. Joseph (Maria Elias)`],
+      [580,1,3,'m',32,'S',7.925,`Jussila, Mr. Eiriik`],
+      [581,1,2,'f',25,'S',30,`Christy, Miss. Julie Rachel`],
+      [582,1,1,'f',39,'C',110.8833,`Thayer, Mrs. John Borland (Marian Longstreth Morris)`],
+      [583,0,2,'m',54,'S',26,`Downton, Mr. William James`],
+      [584,0,1,'m',36,'C',40.125,`Ross, Mr. John Hugo`],
+      [585,0,3,'m',null,'C',8.7125,`Paulner, Mr. Uscher`],
+      [586,1,1,'f',18,'S',79.65,`Taussig, Miss. Ruth`],
+      [587,0,2,'m',47,'S',15,`Jarvis, Mr. John Denzil`],
+      [588,1,1,'m',60,'C',79.2,`Frolicher-Stehli, Mr. Maxmillian`],
+      [589,0,3,'m',22,'S',8.05,`Gilinski, Mr. Eliezer`],
+      [590,0,3,'m',null,'S',8.05,`Murdlin, Mr. Joseph`],
+      [591,0,3,'m',35,'S',7.125,`Rintamaki, Mr. Matti`],
+      [592,1,1,'f',52,'C',78.2667,`Stephenson, Mrs. Walter Bertram (Martha Eustis)`],
+      [593,0,3,'m',47,'S',7.25,`Elsbury, Mr. William James`],
+      [594,0,3,'f',null,'Q',7.75,`Bourke, Miss. Mary`],
+      [595,0,2,'m',37,'S',26,`Chapman, Mr. John Henry`],
+      [596,0,3,'m',36,'S',24.15,`Van Impe, Mr. Jean Baptiste`],
+      [597,1,2,'f',null,'S',33,`Leitch, Miss. Jessie Wills`],
+      [598,0,3,'m',49,'S',0,`Johnson, Mr. Alfred`],
+      [599,0,3,'m',null,'C',7.225,`Boulos, Mr. Hanna`],
+      [600,1,1,'m',49,'C',56.9292,`Duff Gordon, Sir. Cosmo Edmund ("Mr Morgan")`],
+      [601,1,2,'f',24,'S',27,`Jacobsohn, Mrs. Sidney Samuel (Amy Frances Christy)`],
+      [602,0,3,'m',null,'S',7.8958,`Slabenoff, Mr. Petco`],
+      [603,0,1,'m',null,'S',42.4,`Harrington, Mr. Charles H`],
+      [604,0,3,'m',44,'S',8.05,`Torber, Mr. Ernst William`],
+      [605,1,1,'m',35,'C',26.55,`Homer, Mr. Harry ("Mr E Haven")`],
+      [606,0,3,'m',36,'S',15.55,`Lindell, Mr. Edvard Bengtsson`],
+      [607,0,3,'m',30,'S',7.8958,`Karaic, Mr. Milan`],
+      [608,1,1,'m',27,'S',30.5,`Daniel, Mr. Robert Williams`],
+      [609,1,2,'f',22,'C',41.5792,`Laroche, Mrs. Joseph (Juliette Marie Louise Lafargue)`],
+      [610,1,1,'f',40,'S',153.4625,`Shutes, Miss. Elizabeth W`],
+      [611,0,3,'f',39,'S',31.275,`Andersson, Mrs. Anders Johan (Alfrida Konstantia Brogren)`],
+      [612,0,3,'m',null,'S',7.05,`Jardin, Mr. Jose Neto`],
+      [613,1,3,'f',null,'Q',15.5,`Murphy, Miss. Margaret Jane`],
+      [614,0,3,'m',null,'Q',7.75,`Horgan, Mr. John`],
+      [615,0,3,'m',35,'S',8.05,`Brocklebank, Mr. William Alfred`],
+      [616,1,2,'f',24,'S',65,`Herman, Miss. Alice`],
+      [617,0,3,'m',34,'S',14.4,`Danbom, Mr. Ernst Gilbert`],
+      [618,0,3,'f',26,'S',16.1,`Lobb, Mrs. William Arthur (Cordelia K Stanlick)`],
+      [619,1,2,'f',4,'S',39,`Becker, Miss. Marion Louise`],
+      [620,0,2,'m',26,'S',10.5,`Gavey, Mr. Lawrence`],
+      [621,0,3,'m',27,'C',14.4542,`Yasbeck, Mr. Antoni`],
+      [622,1,1,'m',42,'S',52.5542,`Kimball, Mr. Edwin Nelson Jr`],
+      [623,1,3,'m',20,'C',15.7417,`Nakid, Mr. Sahid`],
+      [624,0,3,'m',21,'S',7.8542,`Hansen, Mr. Henry Damsgaard`],
+      [625,0,3,'m',21,'S',16.1,`Bowen, Mr. David John "Dai"`],
+      [626,0,1,'m',61,'S',32.3208,`Sutton, Mr. Frederick`],
+      [627,0,2,'m',57,'Q',12.35,`Kirkland, Rev. Charles Leonard`],
+      [628,1,1,'f',21,'S',77.9583,`Longley, Miss. Gretchen Fiske`],
+      [629,0,3,'m',26,'S',7.8958,`Bostandyeff, Mr. Guentcho`],
+      [630,0,3,'m',null,'Q',7.7333,`O'Connell, Mr. Patrick D`],
+      [631,1,1,'m',80,'S',30,`Barkworth, Mr. Algernon Henry Wilson`],
+      [632,0,3,'m',51,'S',7.0542,`Lundahl, Mr. Johan Svensson`],
+      [633,1,1,'m',32,'C',30.5,`Stahelin-Maeglin, Dr. Max`],
+      [634,0,1,'m',null,'S',0,`Parr, Mr. William Henry Marsh`],
+      [635,0,3,'f',9,'S',27.9,`Skoog, Miss. Mabel`],
+      [636,1,2,'f',28,'S',13,`Davis, Miss. Mary`],
+      [637,0,3,'m',32,'S',7.925,`Leinonen, Mr. Antti Gustaf`],
+      [638,0,2,'m',31,'S',26.25,`Collyer, Mr. Harvey`],
+      [639,0,3,'f',41,'S',39.6875,`Panula, Mrs. Juha (Maria Emilia Ojala)`],
+      [640,0,3,'m',null,'S',16.1,`Thorneycroft, Mr. Percival`],
+      [641,0,3,'m',20,'S',7.8542,`Jensen, Mr. Hans Peder`],
+      [642,1,1,'f',24,'C',69.3,`Sagesser, Mlle. Emma`],
+      [643,0,3,'f',2,'S',27.9,`Skoog, Miss. Margit Elizabeth`],
+      [644,1,3,'m',null,'S',56.4958,`Foo, Mr. Choong`],
+      [645,1,3,'f',0.75,'C',19.2583,`Baclini, Miss. Eugenie`],
+      [646,1,1,'m',48,'C',76.7292,`Harper, Mr. Henry Sleeper`],
+      [647,0,3,'m',19,'S',7.8958,`Cor, Mr. Liudevit`],
+      [648,1,1,'m',56,'C',35.5,`Simonius-Blumer, Col. Oberst Alfons`],
+      [649,0,3,'m',null,'S',7.55,`Willey, Mr. Edward`],
+      [650,1,3,'f',23,'S',7.55,`Stanley, Miss. Amy Zillah Elsie`],
+      [651,0,3,'m',null,'S',7.8958,`Mitkoff, Mr. Mito`],
+      [652,1,2,'f',18,'S',23,`Doling, Miss. Elsie`],
+      [653,0,3,'m',21,'S',8.4333,`Kalvik, Mr. Johannes Halvorsen`],
+      [654,1,3,'f',null,'Q',7.8292,`O'Leary, Miss. Hanora "Norah"`],
+      [655,0,3,'f',18,'Q',6.75,`Hegarty, Miss. Hanora "Nora"`],
+      [656,0,2,'m',24,'S',73.5,`Hickman, Mr. Leonard Mark`],
+      [657,0,3,'m',null,'S',7.8958,`Radeff, Mr. Alexander`],
+      [658,0,3,'f',32,'Q',15.5,`Bourke, Mrs. John (Catherine)`],
+      [659,0,2,'m',23,'S',13,`Eitemiller, Mr. George Floyd`],
+      [660,0,1,'m',58,'C',113.275,`Newell, Mr. Arthur Webster`],
+      [661,1,1,'m',50,'S',133.65,`Frauenthal, Dr. Henry William`],
+      [662,0,3,'m',40,'C',7.225,`Badt, Mr. Mohamed`],
+      [663,0,1,'m',47,'S',25.5875,`Colley, Mr. Edward Pomeroy`],
+      [664,0,3,'m',36,'S',7.4958,`Coleff, Mr. Peju`],
+      [665,1,3,'m',20,'S',7.925,`Lindqvist, Mr. Eino William`],
+      [666,0,2,'m',32,'S',73.5,`Hickman, Mr. Lewis`],
+      [667,0,2,'m',25,'S',13,`Butler, Mr. Reginald Fenton`],
+      [668,0,3,'m',null,'S',7.775,`Rommetvedt, Mr. Knud Paust`],
+      [669,0,3,'m',43,'S',8.05,`Cook, Mr. Jacob`],
+      [670,1,1,'f',null,'S',52,`Taylor, Mrs. Elmer Zebley (Juliet Cummins Wright)`],
+      [671,1,2,'f',40,'S',39,`Brown, Mrs. Thomas William Solomon (Elizabeth Catherine Ford)`],
+      [672,0,1,'m',31,'S',52,`Davidson, Mr. Thornton`],
+      [673,0,2,'m',70,'S',10.5,`Mitchell, Mr. Henry Michael`],
+      [674,1,2,'m',31,'S',13,`Wilhelms, Mr. Charles`],
+      [675,0,2,'m',null,'S',0,`Watson, Mr. Ennis Hastings`],
+      [676,0,3,'m',18,'S',7.775,`Edvardsson, Mr. Gustaf Hjalmar`],
+      [677,0,3,'m',24.5,'S',8.05,`Sawyer, Mr. Frederick Charles`],
+      [678,1,3,'f',18,'S',9.8417,`Turja, Miss. Anna Sofia`],
+      [679,0,3,'f',43,'S',46.9,`Goodwin, Mrs. Frederick (Augusta Tyler)`],
+      [680,1,1,'m',36,'C',512.3292,`Cardeza, Mr. Thomas Drake Martinez`],
+      [681,0,3,'f',null,'Q',8.1375,`Peters, Miss. Katie`],
+      [682,1,1,'m',27,'C',76.7292,`Hassab, Mr. Hammad`],
+      [683,0,3,'m',20,'S',9.225,`Olsvigen, Mr. Thor Anderson`],
+      [684,0,3,'m',14,'S',46.9,`Goodwin, Mr. Charles Edward`],
+      [685,0,2,'m',60,'S',39,`Brown, Mr. Thomas William Solomon`],
+      [686,0,2,'m',25,'C',41.5792,`Laroche, Mr. Joseph Philippe Lemercier`],
+      [687,0,3,'m',14,'S',39.6875,`Panula, Mr. Jaako Arnold`],
+      [688,0,3,'m',19,'S',10.1708,`Dakic, Mr. Branko`],
+      [689,0,3,'m',18,'S',7.7958,`Fischer, Mr. Eberhard Thelander`],
+      [690,1,1,'f',15,'S',211.3375,`Madill, Miss. Georgette Alexandra`],
+      [691,1,1,'m',31,'S',57,`Dick, Mr. Albert Adrian`],
+      [692,1,3,'f',4,'C',13.4167,`Karun, Miss. Manca`],
+      [693,1,3,'m',null,'S',56.4958,`Lam, Mr. Ali`],
+      [694,0,3,'m',25,'C',7.225,`Saad, Mr. Khalil`],
+      [695,0,1,'m',60,'S',26.55,`Weir, Col. John`],
+      [696,0,2,'m',52,'S',13.5,`Chapman, Mr. Charles Henry`],
+      [697,0,3,'m',44,'S',8.05,`Kelly, Mr. James`],
+      [698,1,3,'f',null,'Q',7.7333,`Mullens, Miss. Katherine "Katie"`],
+      [699,0,1,'m',49,'C',110.8833,`Thayer, Mr. John Borland`],
+      [700,0,3,'m',42,'S',7.65,`Humblen, Mr. Adolf Mathias Nicolai Olsen`],
+      [701,1,1,'f',18,'C',227.525,`Astor, Mrs. John Jacob (Madeleine Talmadge Force)`],
+      [702,1,1,'m',35,'S',26.2875,`Silverthorne, Mr. Spencer Victor`],
+      [703,0,3,'f',18,'C',14.4542,`Barbara, Miss. Saiide`],
+      [704,0,3,'m',25,'Q',7.7417,`Gallagher, Mr. Martin`],
+      [705,0,3,'m',26,'S',7.8542,`Hansen, Mr. Henrik Juul`],
+      [706,0,2,'m',39,'S',26,`Morley, Mr. Henry Samuel ("Mr Henry Marshall")`],
+      [707,1,2,'f',45,'S',13.5,`Kelly, Mrs. Florence "Fannie"`],
+      [708,1,1,'m',42,'S',26.2875,`Calderhead, Mr. Edward Pennington`],
+      [709,1,1,'f',22,'S',151.55,`Cleaver, Miss. Alice`],
+      [710,1,3,'m',null,'C',15.2458,`Moubarek, Master. Halim Gonios ("William George")`],
+      [711,1,1,'f',24,'C',49.5042,`Mayne, Mlle. Berthe Antonine ("Mrs de Villiers")`],
+      [712,0,1,'m',null,'S',26.55,`Klaber, Mr. Herman`],
+      [713,1,1,'m',48,'S',52,`Taylor, Mr. Elmer Zebley`],
+      [714,0,3,'m',29,'S',9.4833,`Larsson, Mr. August Viktor`],
+      [715,0,2,'m',52,'S',13,`Greenberg, Mr. Samuel`],
+      [716,0,3,'m',19,'S',7.65,`Soholt, Mr. Peter Andreas Lauritz Andersen`],
+      [717,1,1,'f',38,'C',227.525,`Endres, Miss. Caroline Louise`],
+      [718,1,2,'f',27,'S',10.5,`Troutt, Miss. Edwina Celia "Winnie"`],
+      [719,0,3,'m',null,'Q',15.5,`McEvoy, Mr. Michael`],
+      [720,0,3,'m',33,'S',7.775,`Johnson, Mr. Malkolm Joackim`],
+      [721,1,2,'f',6,'S',33,`Harper, Miss. Annie Jessie "Nina"`],
+      [722,0,3,'m',17,'S',7.0542,`Jensen, Mr. Svend Lauritz`],
+      [723,0,2,'m',34,'S',13,`Gillespie, Mr. William Henry`],
+      [724,0,2,'m',50,'S',13,`Hodges, Mr. Henry Price`],
+      [725,1,1,'m',27,'S',53.1,`Chambers, Mr. Norman Campbell`],
+      [726,0,3,'m',20,'S',8.6625,`Oreskovic, Mr. Luka`],
+      [727,1,2,'f',30,'S',21,`Renouf, Mrs. Peter Henry (Lillian Jefferys)`],
+      [728,1,3,'f',null,'Q',7.7375,`Mannion, Miss. Margareth`],
+      [729,0,2,'m',25,'S',26,`Bryhl, Mr. Kurt Arnold Gottfrid`],
+      [730,0,3,'f',25,'S',7.925,`Ilmakangas, Miss. Pieta Sofia`],
+      [731,1,1,'f',29,'S',211.3375,`Allen, Miss. Elisabeth Walton`],
+      [732,0,3,'m',11,'C',18.7875,`Hassan, Mr. Houssein G N`],
+      [733,0,2,'m',null,'S',0,`Knight, Mr. Robert J`],
+      [734,0,2,'m',23,'S',13,`Berriman, Mr. William John`],
+      [735,0,2,'m',23,'S',13,`Troupiansky, Mr. Moses Aaron`],
+      [736,0,3,'m',28.5,'S',16.1,`Williams, Mr. Leslie`],
+      [737,0,3,'f',48,'S',34.375,`Ford, Mrs. Edward (Margaret Ann Watson)`],
+      [738,1,1,'m',35,'C',512.3292,`Lesurer, Mr. Gustave J`],
+      [739,0,3,'m',null,'S',7.8958,`Ivanoff, Mr. Kanio`],
+      [740,0,3,'m',null,'S',7.8958,`Nankoff, Mr. Minko`],
+      [741,1,1,'m',null,'S',30,`Hawksford, Mr. Walter James`],
+      [742,0,1,'m',36,'S',78.85,`Cavendish, Mr. Tyrell William`],
+      [743,1,1,'f',21,'C',262.375,`Ryerson, Miss. Susan Parker "Suzette"`],
+      [744,0,3,'m',24,'S',16.1,`McNamee, Mr. Neal`],
+      [745,1,3,'m',31,'S',7.925,`Stranden, Mr. Juho`],
+      [746,0,1,'m',70,'S',71,`Crosby, Capt. Edward Gifford`],
+      [747,0,3,'m',16,'S',20.25,`Abbott, Mr. Rossmore Edward`],
+      [748,1,2,'f',30,'S',13,`Sinkkonen, Miss. Anna`],
+      [749,0,1,'m',19,'S',53.1,`Marvin, Mr. Daniel Warner`],
+      [750,0,3,'m',31,'Q',7.75,`Connaghton, Mr. Michael`],
+      [751,1,2,'f',4,'S',23,`Wells, Miss. Joan`],
+      [752,1,3,'m',6,'S',12.475,`Moor, Master. Meier`],
+      [753,0,3,'m',33,'S',9.5,`Vande Velde, Mr. Johannes Joseph`],
+      [754,0,3,'m',23,'S',7.8958,`Jonkoff, Mr. Lalio`],
+      [755,1,2,'f',48,'S',65,`Herman, Mrs. Samuel (Jane Laver)`],
+      [756,1,2,'m',0.67,'S',14.5,`Hamalainen, Master. Viljo`],
+      [757,0,3,'m',28,'S',7.7958,`Carlsson, Mr. August Sigfrid`],
+      [758,0,2,'m',18,'S',11.5,`Bailey, Mr. Percy Andrew`],
+      [759,0,3,'m',34,'S',8.05,`Theobald, Mr. Thomas Leonard`],
+      [760,1,1,'f',33,'S',86.5,`Rothes, the Countess. of (Lucy Noel Martha Dyer-Edwards)`],
+      [761,0,3,'m',null,'S',14.5,`Garfirth, Mr. John`],
+      [762,0,3,'m',41,'S',7.125,`Nirva, Mr. Iisakki Antino Aijo`],
+      [763,1,3,'m',20,'C',7.2292,`Barah, Mr. Hanna Assi`],
+      [764,1,1,'f',36,'S',120,`Carter, Mrs. William Ernest (Lucile Polk)`],
+      [765,0,3,'m',16,'S',7.775,`Eklund, Mr. Hans Linus`],
+      [766,1,1,'f',51,'S',77.9583,`Hogeboom, Mrs. John C (Anna Andrews)`],
+      [767,0,1,'m',null,'C',39.6,`Brewe, Dr. Arthur Jackson`],
+      [768,0,3,'f',30.5,'Q',7.75,`Mangan, Miss. Mary`],
+      [769,0,3,'m',null,'Q',24.15,`Moran, Mr. Daniel J`],
+      [770,0,3,'m',32,'S',8.3625,`Gronnestad, Mr. Daniel Danielsen`],
+      [771,0,3,'m',24,'S',9.5,`Lievens, Mr. Rene Aime`],
+      [772,0,3,'m',48,'S',7.8542,`Jensen, Mr. Niels Peder`],
+      [773,0,2,'f',57,'S',10.5,`Mack, Mrs. (Mary)`],
+      [774,0,3,'m',null,'C',7.225,`Elias, Mr. Dibo`],
+      [775,1,2,'f',54,'S',23,`Hocking, Mrs. Elizabeth (Eliza Needs)`],
+      [776,0,3,'m',18,'S',7.75,`Myhrman, Mr. Pehr Fabian Oliver Malkolm`],
+      [777,0,3,'m',null,'Q',7.75,`Tobin, Mr. Roger`],
+      [778,1,3,'f',5,'S',12.475,`Emanuel, Miss. Virginia Ethel`],
+      [779,0,3,'m',null,'Q',7.7375,`Kilgannon, Mr. Thomas J`],
+      [780,1,1,'f',43,'S',211.3375,`Robert, Mrs. Edward Scott (Elisabeth Walton McMillan)`],
+      [781,1,3,'f',13,'C',7.2292,`Ayoub, Miss. Banoura`],
+      [782,1,1,'f',17,'S',57,`Dick, Mrs. Albert Adrian (Vera Gillespie)`],
+      [783,0,1,'m',29,'S',30,`Long, Mr. Milton Clyde`],
+      [784,0,3,'m',null,'S',23.45,`Johnston, Mr. Andrew G`],
+      [785,0,3,'m',25,'S',7.05,`Ali, Mr. William`],
+      [786,0,3,'m',25,'S',7.25,`Harmer, Mr. Abraham (David Lishin)`],
+      [787,1,3,'f',18,'S',7.4958,`Sjoblom, Miss. Anna Sofia`],
+      [788,0,3,'m',8,'Q',29.125,`Rice, Master. George Hugh`],
+      [789,1,3,'m',1,'S',20.575,`Dean, Master. Bertram Vere`],
+      [790,0,1,'m',46,'C',79.2,`Guggenheim, Mr. Benjamin`],
+      [791,0,3,'m',null,'Q',7.75,`Keane, Mr. Andrew "Andy"`],
+      [792,0,2,'m',16,'S',26,`Gaskell, Mr. Alfred`],
+      [793,0,3,'f',null,'S',69.55,`Sage, Miss. Stella Anna`],
+      [794,0,1,'m',null,'C',30.6958,`Hoyt, Mr. William Fisher`],
+      [795,0,3,'m',25,'S',7.8958,`Dantcheff, Mr. Ristiu`],
+      [796,0,2,'m',39,'S',13,`Otter, Mr. Richard`],
+      [797,1,1,'f',49,'S',25.9292,`Leader, Dr. Alice (Farnham)`],
+      [798,1,3,'f',31,'S',8.6833,`Osman, Mrs. Mara`],
+      [799,0,3,'m',30,'C',7.2292,`Ibrahim Shawah, Mr. Yousseff`],
+      [800,0,3,'f',30,'S',24.15,`Van Impe, Mrs. Jean Baptiste (Rosalie Paula Govaert)`],
+      [801,0,2,'m',34,'S',13,`Ponesell, Mr. Martin`],
+      [802,1,2,'f',31,'S',26.25,`Collyer, Mrs. Harvey (Charlotte Annie Tate)`],
+      [803,1,1,'m',11,'S',120,`Carter, Master. William Thornton II`],
+      [804,1,3,'m',0.42,'C',8.5167,`Thomas, Master. Assad Alexander`],
+      [805,1,3,'m',27,'S',6.975,`Hedman, Mr. Oskar Arvid`],
+      [806,0,3,'m',31,'S',7.775,`Johansson, Mr. Karl Johan`],
+      [807,0,1,'m',39,'S',0,`Andrews, Mr. Thomas Jr`],
+      [808,0,3,'f',18,'S',7.775,`Pettersson, Miss. Ellen Natalia`],
+      [809,0,2,'m',39,'S',13,`Meyer, Mr. August`],
+      [810,1,1,'f',33,'S',53.1,`Chambers, Mrs. Norman Campbell (Bertha Griggs)`],
+      [811,0,3,'m',26,'S',7.8875,`Alexander, Mr. William`],
+      [812,0,3,'m',39,'S',24.15,`Lester, Mr. James`],
+      [813,0,2,'m',35,'S',10.5,`Slemen, Mr. Richard James`],
+      [814,0,3,'f',6,'S',31.275,`Andersson, Miss. Ebba Iris Alfrida`],
+      [815,0,3,'m',30.5,'S',8.05,`Tomlin, Mr. Ernest Portage`],
+      [816,0,1,'m',null,'S',0,`Fry, Mr. Richard`],
+      [817,0,3,'f',23,'S',7.925,`Heininen, Miss. Wendla Maria`],
+      [818,0,2,'m',31,'C',37.0042,`Mallet, Mr. Albert`],
+      [819,0,3,'m',43,'S',6.45,`Holm, Mr. John Fredrik Alexander`],
+      [820,0,3,'m',10,'S',27.9,`Skoog, Master. Karl Thorsten`],
+      [821,1,1,'f',52,'S',93.5,`Hays, Mrs. Charles Melville (Clara Jennings Gregg)`],
+      [822,1,3,'m',27,'S',8.6625,`Lulic, Mr. Nikola`],
+      [823,0,1,'m',38,'S',0,`Reuchlin, Jonkheer. John George`],
+      [824,1,3,'f',27,'S',12.475,`Moor, Mrs. (Beila)`],
+      [825,0,3,'m',2,'S',39.6875,`Panula, Master. Urho Abraham`],
+      [826,0,3,'m',null,'Q',6.95,`Flynn, Mr. John`],
+      [827,0,3,'m',null,'S',56.4958,`Lam, Mr. Len`],
+      [828,1,2,'m',1,'C',37.0042,`Mallet, Master. Andre`],
+      [829,1,3,'m',null,'Q',7.75,`McCormack, Mr. Thomas Joseph`],
+      [830,1,1,'f',62,'',80,`Stone, Mrs. George Nelson (Martha Evelyn)`],
+      [831,1,3,'f',15,'C',14.4542,`Yasbeck, Mrs. Antoni (Selini Alexander)`],
+      [832,1,2,'m',0.83,'S',18.75,`Richards, Master. George Sibley`],
+      [833,0,3,'m',null,'C',7.2292,`Saad, Mr. Amin`],
+      [834,0,3,'m',23,'S',7.8542,`Augustsson, Mr. Albert`],
+      [835,0,3,'m',18,'S',8.3,`Allum, Mr. Owen George`],
+      [836,1,1,'f',39,'C',83.1583,`Compton, Miss. Sara Rebecca`],
+      [837,0,3,'m',21,'S',8.6625,`Pasic, Mr. Jakob`],
+      [838,0,3,'m',null,'S',8.05,`Sirota, Mr. Maurice`],
+      [839,1,3,'m',32,'S',56.4958,`Chip, Mr. Chang`],
+      [840,1,1,'m',null,'C',29.7,`Marechal, Mr. Pierre`],
+      [841,0,3,'m',20,'S',7.925,`Alhomaki, Mr. Ilmari Rudolf`],
+      [842,0,2,'m',16,'S',10.5,`Mudd, Mr. Thomas Charles`],
+      [843,1,1,'f',30,'C',31,`Serepeca, Miss. Augusta`],
+      [844,0,3,'m',34.5,'C',6.4375,`Lemberopolous, Mr. Peter L`],
+      [845,0,3,'m',17,'S',8.6625,`Culumovic, Mr. Jeso`],
+      [846,0,3,'m',42,'S',7.55,`Abbing, Mr. Anthony`],
+      [847,0,3,'m',null,'S',69.55,`Sage, Mr. Douglas Bullen`],
+      [848,0,3,'m',35,'C',7.8958,`Markoff, Mr. Marin`],
+      [849,0,2,'m',28,'S',33,`Harper, Rev. John`],
+      [850,1,1,'f',null,'C',89.1042,`Goldenberg, Mrs. Samuel L (Edwiga Grabowska)`],
+      [851,0,3,'m',4,'S',31.275,`Andersson, Master. Sigvard Harald Elias`],
+      [852,0,3,'m',74,'S',7.775,`Svensson, Mr. Johan`],
+      [853,0,3,'f',9,'C',15.2458,`Boulos, Miss. Nourelain`],
+      [854,1,1,'f',16,'S',39.4,`Lines, Miss. Mary Conover`],
+      [855,0,2,'f',44,'S',26,`Carter, Mrs. Ernest Courtenay (Lilian Hughes)`],
+      [856,1,3,'f',18,'S',9.35,`Aks, Mrs. Sam (Leah Rosen)`],
+      [857,1,1,'f',45,'S',164.8667,`Wick, Mrs. George Dennick (Mary Hitchcock)`],
+      [858,1,1,'m',51,'S',26.55,`Daly, Mr. Peter Denis`],
+      [859,1,3,'f',24,'C',19.2583,`Baclini, Mrs. Solomon (Latifa Qurban)`],
+      [860,0,3,'m',null,'C',7.2292,`Razi, Mr. Raihed`],
+      [861,0,3,'m',41,'S',14.1083,`Hansen, Mr. Claus Peter`],
+      [862,0,2,'m',21,'S',11.5,`Giles, Mr. Frederick Edward`],
+      [863,1,1,'f',48,'S',25.9292,`Swift, Mrs. Frederick Joel (Margaret Welles Barron)`],
+      [864,0,3,'f',null,'S',69.55,`Sage, Miss. Dorothy Edith "Dolly"`],
+      [865,0,2,'m',24,'S',13,`Gill, Mr. John William`],
+      [866,1,2,'f',42,'S',13,`Bystrom, Mrs. (Karolina)`],
+      [867,1,2,'f',27,'C',13.8583,`Duran y More, Miss. Asuncion`],
+      [868,0,1,'m',31,'S',50.4958,`Roebling, Mr. Washington Augustus II`],
+      [869,0,3,'m',null,'S',9.5,`van Melkebeke, Mr. Philemon`],
+      [870,1,3,'m',4,'S',11.1333,`Johnson, Master. Harold Theodor`],
+      [871,0,3,'m',26,'S',7.8958,`Balkic, Mr. Cerin`],
+      [872,1,1,'f',47,'S',52.5542,`Beckwith, Mrs. Richard Leonard (Sallie Monypeny)`],
+      [873,0,1,'m',33,'S',5,`Carlsson, Mr. Frans Olof`],
+      [874,0,3,'m',47,'S',9,`Vander Cruyssen, Mr. Victor`],
+      [875,1,2,'f',28,'C',24,`Abelson, Mrs. Samuel (Hannah Wizosky)`],
+      [876,1,3,'f',15,'C',7.225,`Najib, Miss. Adele Kiamie "Jane"`],
+      [877,0,3,'m',20,'S',9.8458,`Gustafsson, Mr. Alfred Ossian`],
+      [878,0,3,'m',19,'S',7.8958,`Petroff, Mr. Nedelio`],
+      [879,0,3,'m',null,'S',7.8958,`Laleff, Mr. Kristo`],
+      [880,1,1,'f',56,'C',83.1583,`Potter, Mrs. Thomas Jr (Lily Alexenia Wilson)`],
+      [881,1,2,'f',25,'S',26,`Shelley, Mrs. William (Imanita Parrish Hall)`],
+      [882,0,3,'m',33,'S',7.8958,`Markun, Mr. Johann`],
+      [883,0,3,'f',22,'S',10.5167,`Dahlberg, Miss. Gerda Ulrika`],
+      [884,0,2,'m',28,'S',10.5,`Banfield, Mr. Frederick James`],
+      [885,0,3,'m',25,'S',7.05,`Sutehall, Mr. Henry Jr`],
+      [886,0,3,'f',39,'Q',29.125,`Rice, Mrs. William (Margaret Norton)`],
+      [887,0,2,'m',27,'S',13,`Montvila, Rev. Juozas`],
+      [888,1,1,'f',19,'S',30,`Graham, Miss. Margaret Edith`],
+      [889,0,3,'f',null,'S',23.45,`Johnston, Miss. Catherine Helen "Carrie"`],
+      [890,1,1,'m',26,'C',30,`Behr, Mr. Karl Howell`],
+      [891,0,3,'m',32,'Q',7.75,`Dooley, Mr. Patrick`]
+    ];
+
+    const RECORDS = PASSENGERS.map(function(r) {
+      const age = r[4];
+      let ageGroup = 'unknown';
+      if (age !== null) {
+        if (age <= 12) ageGroup = 'child';
+        else if (age < 25) ageGroup = 'youth';
+        else if (age < 45) ageGroup = 'adult';
+        else ageGroup = 'older';
+      }
+      return {
+        id: r[0],
+        survived: r[1],
+        pclass: r[2],
+        sex: r[3],
+        age: age,
+        ageGroup: ageGroup,
+        embarked: r[5] === '' ? 'none' : r[5],
+        fare: r[6],
+        name: r[7]
+      };
+    });
+
+    const SEX_LABELS = { f: `Female`, m: `Male` };
+    const CLASS_LABELS = { 1: `1st Class`, 2: `2nd Class`, 3: `3rd Class` };
+    const AGE_GROUPS = [
+      { key: `child`, label: `Child (0–12)`, short: `0–12` },
+      { key: `youth`, label: `Youth (13–24)`, short: `13–24` },
+      { key: `adult`, label: `Adult (25–44)`, short: `25–44` },
+      { key: `older`, label: `Older Adult (45+)`, short: `45+` },
+      { key: `unknown`, label: `Unknown Age`, short: `Unk.` }
+    ];
+    const AGE_LABELS = {
+      child: `Child (0–12)`,
+      youth: `Youth (13–24)`,
+      adult: `Adult (25–44)`,
+      older: `Older Adult (45+)`,
+      unknown: `Unknown Age`
+    };
+    const PORT_GROUPS = [
+      { key: `C`, label: `Cherbourg (C)` },
+      { key: `Q`, label: `Queenstown (Q)` },
+      { key: `S`, label: `Southampton (S)` },
+      { key: `none`, label: `Unrecorded Port` }
+    ];
+    const PORT_LABELS = {
+      C: `Cherbourg (C)`,
+      Q: `Queenstown (Q)`,
+      S: `Southampton (S)`,
+      none: `Unrecorded Port`
+    };
+
+    const BASELINE_RATE = RECORDS.reduce(function(acc, r) { return acc + r.survived; }, 0) / RECORDS.length;
+
+    const state = {
+      sex: 'all',
+      pclass: 'all',
+      ageGroup: 'all',
+      embarked: 'all',
+      search: '',
+      outcome: 'all',
+      sortBy: 'id',
+      sortDir: 'asc',
+      page: 1,
+      pageSize: 15
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function filterRecords(opts) {
+      const skip = opts && opts.skip ? opts.skip : {};
+      return RECORDS.filter(function(r) {
+        if (!skip.sex && state.sex !== 'all' && r.sex !== state.sex) return false;
+        if (!skip.pclass && state.pclass !== 'all' && String(r.pclass) !== String(state.pclass)) return false;
+        if (!skip.ageGroup && state.ageGroup !== 'all' && r.ageGroup !== state.ageGroup) return false;
+        if (!skip.embarked && state.embarked !== 'all' && r.embarked !== state.embarked) return false;
+        return true;
+      });
+    }
+
+    function calcStats(arr) {
+      const total = arr.length;
+      if (total === 0) return { total: 0, survived: 0, rate: null };
+      let survived = 0;
+      for (let i = 0; i < total; i++) survived += arr[i].survived;
+      return { total: total, survived: survived, rate: survived / total };
+    }
+
+    function fmtPct(rate) {
+      if (rate === null || Number.isNaN(rate)) return '—';
+      return (rate * 100).toFixed(1) + '%';
+    }
+
+    function fmtDeltaPp(diff) {
+      if (diff === null || Number.isNaN(diff)) return '—';
+      const pp = diff * 100;
+      const sign = pp > 0.05 ? '+' : (pp < -0.05 ? '−' : '');
+      return sign + Math.abs(pp).toFixed(1) + ' pp';
+    }
+
+    function median(nums) {
+      if (!nums.length) return null;
+      const sorted = nums.slice().sort(function(a, b) { return a - b; });
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function onFilterChange() {
+      const elSex = document.getElementById('filter-sex');
+      const elClass = document.getElementById('filter-pclass');
+      const elAge = document.getElementById('filter-age');
+      const elEmb = document.getElementById('filter-embarked');
+      if (elSex) state.sex = elSex.value;
+      if (elClass) state.pclass = elClass.value;
+      if (elAge) state.ageGroup = elAge.value;
+      if (elEmb) state.embarked = elEmb.value;
+      state.page = 1;
+      renderAll();
+    }
+
+    function syncSelectControls() {
+      const elSex = document.getElementById('filter-sex');
+      const elClass = document.getElementById('filter-pclass');
+      const elAge = document.getElementById('filter-age');
+      const elEmb = document.getElementById('filter-embarked');
+      if (elSex) elSex.value = state.sex;
+      if (elClass) elClass.value = state.pclass;
+      if (elAge) elAge.value = state.ageGroup;
+      if (elEmb) elEmb.value = state.embarked;
+    }
+
+    function toggleFilter(key, val) {
+      if (state[key] === val) state[key] = 'all';
+      else state[key] = val;
+      state.page = 1;
+      syncSelectControls();
+      renderAll();
+    }
+
+    function toggleIntersectionFilter(patch) {
+      let allMatch = true;
+      const keys = Object.keys(patch);
+      for (let i = 0; i < keys.length; i++) {
+        if (String(state[keys[i]]) !== String(patch[keys[i]])) {
+          allMatch = false;
+          break;
+        }
+      }
+      for (let i = 0; i < keys.length; i++) {
+        state[keys[i]] = allMatch ? 'all' : String(patch[keys[i]]);
+      }
+      state.page = 1;
+      syncSelectControls();
+      renderAll();
+    }
+
+    function resetFilters() {
+      state.sex = 'all';
+      state.pclass = 'all';
+      state.ageGroup = 'all';
+      state.embarked = 'all';
+      state.page = 1;
+      syncSelectControls();
+      renderAll();
+    }
+
+    function resetAllIncludingSearch() {
+      state.sex = 'all';
+      state.pclass = 'all';
+      state.ageGroup = 'all';
+      state.embarked = 'all';
+      state.search = '';
+      state.outcome = 'all';
+      state.page = 1;
+      const searchEl = document.getElementById('manifest-search-input');
+      const outEl = document.getElementById('manifest-outcome-filter');
+      if (searchEl) searchEl.value = '';
+      if (outEl) outEl.value = 'all';
+      syncSelectControls();
+      renderAll();
+    }
+
+    function onSearchInput() {
+      const el = document.getElementById('manifest-search-input');
+      state.search = el ? el.value.trim().toLowerCase() : '';
+      state.page = 1;
+      renderManifest();
+    }
+
+    function onOutcomeFilterChange() {
+      const el = document.getElementById('manifest-outcome-filter');
+      state.outcome = el ? el.value : 'all';
+      state.page = 1;
+      renderManifest();
+    }
+
+    function onPageSizeChange() {
+      const el = document.getElementById('manifest-page-size');
+      state.pageSize = el ? parseInt(el.value, 10) || 15 : 15;
+      state.page = 1;
+      renderManifest();
+    }
+
+    function setSort(col) {
+      if (state.sortBy === col) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortBy = col;
+        state.sortDir = (col === 'survived' || col === 'fare') ? 'desc' : 'asc';
+      }
+      state.page = 1;
+      renderManifest();
+    }
+
+    function changePage(delta) {
+      state.page += delta;
+      renderManifest();
+    }
+
+    function renderStatusRow(filtered) {
+      const statusEl = document.getElementById('status-summary');
+      const tagsEl = document.getElementById('active-tags');
+      const resetBtn = document.getElementById('btn-reset');
+      const activeFilters = [];
+      if (state.sex !== 'all') activeFilters.push({ key: 'sex', label: `Gender: ` + SEX_LABELS[state.sex] });
+      if (state.pclass !== 'all') activeFilters.push({ key: 'pclass', label: `Class: ` + CLASS_LABELS[state.pclass] });
+      if (state.ageGroup !== 'all') activeFilters.push({ key: 'ageGroup', label: `Age: ` + AGE_LABELS[state.ageGroup] });
+      if (state.embarked !== 'all') activeFilters.push({ key: 'embarked', label: `Port: ` + PORT_LABELS[state.embarked] });
+
+      if (statusEl) {
+        statusEl.innerHTML = `Showing <strong>` + filtered.length + `</strong> of <strong>891</strong> passengers (` +
+          (activeFilters.length === 0 ? `unfiltered manifest` : activeFilters.length + ` active filter` + (activeFilters.length > 1 ? `s` : ``)) + `).`;
+      }
+      if (resetBtn) {
+        resetBtn.disabled = activeFilters.length === 0;
+      }
+      if (tagsEl) {
+        tagsEl.innerHTML = activeFilters.map(function(f) {
+          return `<button type="button" class="stamp-tag" onclick="toggleFilter('` + f.key + `', '` + state[f.key] + `')" aria-label="Remove filter ` + escapeHtml(f.label) + `">` +
+            escapeHtml(f.label) + ` <span aria-hidden="true">×</span></button>`;
+        }).join('');
+      }
+    }
+
+    function renderKpis(filtered) {
+      const overall = calcStats(filtered);
+      const females = calcStats(filtered.filter(function(r) { return r.sex === 'f'; }));
+      const males = calcStats(filtered.filter(function(r) { return r.sex === 'm'; }));
+
+      const elOverallRate = document.getElementById('kpi-overall-rate');
+      const elOverallCount = document.getElementById('kpi-overall-count');
+      const elOverallDelta = document.getElementById('kpi-overall-delta');
+      if (elOverallRate) elOverallRate.textContent = fmtPct(overall.rate);
+      if (elOverallCount) elOverallCount.textContent = overall.total ? (overall.survived + ` of ` + overall.total + ` survived`) : `No matching passengers`;
+      if (elOverallDelta) {
+        if (overall.rate === null) {
+          elOverallDelta.textContent = `Adjust filters`;
+          elOverallDelta.className = 'figure-delta';
+        } else if (filtered.length === RECORDS.length) {
+          elOverallDelta.textContent = `Dataset baseline (38.4%)`;
+          elOverallDelta.className = 'figure-delta';
+        } else {
+          const diff = overall.rate - BASELINE_RATE;
+          elOverallDelta.textContent = fmtDeltaPp(diff) + ` vs. baseline`;
+          elOverallDelta.className = 'figure-delta ' + (diff >= 0 ? 'positive' : 'negative');
+        }
+      }
+
+      const elFemRate = document.getElementById('kpi-female-rate');
+      const elFemCount = document.getElementById('kpi-female-count');
+      const elFemDelta = document.getElementById('kpi-female-delta');
+      if (elFemRate) elFemRate.textContent = fmtPct(females.rate);
+      if (elFemCount) elFemCount.textContent = females.total ? (females.survived + ` of ` + females.total + ` survived`) : `0 females in slice`;
+      if (elFemDelta) {
+        if (females.rate === null) {
+          elFemDelta.textContent = `Not in current slice`;
+          elFemDelta.className = 'figure-delta';
+        } else {
+          const diff = females.rate - BASELINE_RATE;
+          elFemDelta.textContent = fmtDeltaPp(diff) + ` vs. baseline`;
+          elFemDelta.className = 'figure-delta ' + (diff >= 0 ? 'positive' : 'negative');
+        }
+      }
+
+      const elMaleRate = document.getElementById('kpi-male-rate');
+      const elMaleCount = document.getElementById('kpi-male-count');
+      const elMaleDelta = document.getElementById('kpi-male-delta');
+      if (elMaleRate) elMaleRate.textContent = fmtPct(males.rate);
+      if (elMaleCount) elMaleCount.textContent = males.total ? (males.survived + ` of ` + males.total + ` survived`) : `0 males in slice`;
+      if (elMaleDelta) {
+        if (males.rate === null) {
+          elMaleDelta.textContent = `Not in current slice`;
+          elMaleDelta.className = 'figure-delta';
+        } else {
+          const diff = males.rate - BASELINE_RATE;
+          elMaleDelta.textContent = fmtDeltaPp(diff) + ` vs. baseline`;
+          elMaleDelta.className = 'figure-delta ' + (diff >= 0 ? 'positive' : 'negative');
+        }
+      }
+
+      const elGap = document.getElementById('kpi-gap-rate');
+      const elMedAge = document.getElementById('kpi-median-age');
+      const elMedFare = document.getElementById('kpi-median-fare');
+      if (elGap) {
+        if (females.rate !== null && males.rate !== null) {
+          elGap.textContent = fmtDeltaPp(females.rate - males.rate);
+        } else {
+          elGap.textContent = '—';
+        }
+      }
+      const knownAges = filtered.map(function(r) { return r.age; }).filter(function(a) { return a !== null; });
+      const medAge = median(knownAges);
+      const medFare = median(filtered.map(function(r) { return r.fare; }));
+      if (elMedAge) {
+        elMedAge.textContent = medAge !== null ? (`Median known age: ` + medAge.toFixed(1) + ` yrs`) : `No recorded ages`;
+      }
+      if (elMedFare) {
+        elMedFare.textContent = medFare !== null ? (`Median fare: £` + medFare.toFixed(2)) : `Median fare: —`;
+      }
+    }
+
+    function buildBarRows(containerId, items, filterKey, fillClass) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = items.map(function(item) {
+        const active = String(state[filterKey]) === String(item.key);
+        const pct = item.stats.rate !== null ? (item.stats.rate * 100).toFixed(1) : '0.0';
+        const barWidth = item.stats.rate !== null ? (item.stats.rate * 100).toFixed(1) + '%' : '0%';
+        const subText = item.stats.total > 0
+          ? (item.stats.survived + ` / ` + item.stats.total + ` survived`)
+          : `0 passengers`;
+        const cls = fillClass || '';
+        return `<button type="button" class="bar-item-btn` + (active ? ` is-active` : ``) + `" onclick="toggleFilter('` + filterKey + `', '` + item.key + `')" aria-pressed="` + active + `">` +
+          `<span><span class="bar-item-label">` + escapeHtml(item.label) + `</span><span class="bar-item-sub">` + subText + `</span></span>` +
+          `<span class="bar-track" aria-hidden="true"><span class="bar-fill ` + cls + `" style="width: ` + barWidth + `"></span></span>` +
+          `<span class="bar-item-metric">` + (item.stats.rate !== null ? pct + `%` : `—`) + `</span>` +
+          `</button>`;
+      }).join('');
+    }
+
+    function renderPrimaryDimensions() {
+      // For each primary dimension panel, apply all OTHER filters so the user can see & switch across options in that dimension
+      const forSex = filterRecords({ skip: { sex: true } });
+      buildBarRows('chart-sex', [
+        { key: 'f', label: SEX_LABELS.f, stats: calcStats(forSex.filter(function(r) { return r.sex === 'f'; })) },
+        { key: 'm', label: SEX_LABELS.m, stats: calcStats(forSex.filter(function(r) { return r.sex === 'm'; })) }
+      ], 'sex', '');
+
+      const forClass = filterRecords({ skip: { pclass: true } });
+      buildBarRows('chart-pclass', [
+        { key: '1', label: CLASS_LABELS[1], stats: calcStats(forClass.filter(function(r) { return r.pclass === 1; })) },
+        { key: '2', label: CLASS_LABELS[2], stats: calcStats(forClass.filter(function(r) { return r.pclass === 2; })) },
+        { key: '3', label: CLASS_LABELS[3], stats: calcStats(forClass.filter(function(r) { return r.pclass === 3; })) }
+      ], 'pclass', 'series-brass');
+
+      const forAge = filterRecords({ skip: { ageGroup: true } });
+      buildBarRows('chart-age', AGE_GROUPS.map(function(g) {
+        return {
+          key: g.key,
+          label: g.label,
+          stats: calcStats(forAge.filter(function(r) { return r.ageGroup === g.key; }))
+        };
+      }), 'ageGroup', 'series-green');
+
+      const forPort = filterRecords({ skip: { embarked: true } });
+      buildBarRows('chart-embarked', PORT_GROUPS.map(function(p) {
+        return {
+          key: p.key,
+          label: p.label,
+          stats: calcStats(forPort.filter(function(r) { return r.embarked === p.key; }))
+        };
+      }), 'embarked', 'series-slate');
+    }
+
+    function renderGroupedSvgChart(containerId, groups, filterKey) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const width = 560;
+      const height = 270;
+      const padLeft = 44;
+      const padRight = 16;
+      const padTop = 24;
+      const padBottom = 46;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+      const groupW = plotW / groups.length;
+      const barW = Math.min(28, Math.max(14, groupW * 0.24));
+      const gap = 4;
+
+      let svg = `<svg viewBox="0 0 ` + width + ` ` + height + `" width="100%" role="img" aria-label="Grouped survival rate bar chart">`;
+
+      // Horizontal gridlines at 25%, 50%, 75%, 100%
+      [25, 50, 75, 100].forEach(function(pct) {
+        const y = padTop + plotH * (1 - pct / 100);
+        svg += `<line x1="` + padLeft + `" y1="` + y.toFixed(1) + `" x2="` + (width - padRight) + `" y2="` + y.toFixed(1) + `" stroke="var(--outline-variant)" stroke-width="1" />`;
+        svg += `<text x="` + (padLeft - 8) + `" y="` + (y + 4).toFixed(1) + `" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" style="font-variant-numeric: tabular-nums;">` + pct + `%</text>`;
+      });
+
+      // Zero baseline in brass
+      const baseY = padTop + plotH;
+      svg += `<text x="` + (padLeft - 8) + `" y="` + (baseY + 4).toFixed(1) + `" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">0%</text>`;
+
+      groups.forEach(function(g, idx) {
+        const cx = padLeft + groupW * idx + groupW / 2;
+        const totalBarsW = barW * 3 + gap * 2;
+        const startX = cx - totalBarsW / 2;
+
+        const series = [
+          { stats: g.female, fill: 'var(--data-1)', labelFill: 'var(--primary)' },
+          { stats: g.male, fill: 'var(--data-2)', labelFill: 'var(--tertiary)' },
+          { stats: g.overall, fill: 'var(--data-context)', labelFill: 'var(--on-surface-variant)' }
+        ];
+
+        series.forEach(function(s, sIdx) {
+          const x = startX + sIdx * (barW + gap);
+          const rate = s.stats.rate !== null ? s.stats.rate : 0;
+          const bh = Math.max(rate > 0 ? 2 : 0, plotH * rate);
+          const y = baseY - bh;
+          svg += `<rect x="` + x.toFixed(1) + `" y="` + y.toFixed(1) + `" width="` + barW.toFixed(1) + `" height="` + bh.toFixed(1) + `" rx="1" fill="` + s.fill + `" />`;
+          if (s.stats.total > 0) {
+            const labelTxt = Math.round(rate * 100) + '%';
+            svg += `<text x="` + (x + barW / 2).toFixed(1) + `" y="` + Math.max(12, y - 5).toFixed(1) + `" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="` + s.labelFill + `" style="font-variant-numeric: tabular-nums;">` + labelTxt + `</text>`;
+          } else {
+            svg += `<text x="` + (x + barW / 2).toFixed(1) + `" y="` + (baseY - 5).toFixed(1) + `" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">—</text>`;
+          }
+        });
+
+        // X-axis group label
+        const isSelected = String(state[filterKey]) === String(g.key);
+        svg += `<text x="` + cx.toFixed(1) + `" y="` + (baseY + 18) + `" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="` + (isSelected ? '700' : '600') + `" fill="` + (isSelected ? 'var(--primary)' : 'var(--on-surface)') + `">` + escapeHtml(g.shortLabel) + `</text>`;
+        svg += `<text x="` + cx.toFixed(1) + `" y="` + (baseY + 33) + `" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)" style="font-variant-numeric: tabular-nums;">n=` + g.overall.total + `</text>`;
+      });
+
+      svg += `<line x1="` + padLeft + `" y1="` + baseY + `" x2="` + (width - padRight) + `" y2="` + baseY + `" stroke="var(--outline)" stroke-width="2" />`;
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function renderCellButton(stats, patchObj) {
+      if (stats.total === 0) {
+        return `<span class="cell-sub">0 / 0</span>`;
+      }
+      const isActive = Object.keys(patchObj).every(function(k) {
+        return String(state[k]) === String(patchObj[k]);
+      });
+      const patchJson = JSON.stringify(patchObj).replace(/"/g, '&quot;');
+      return `<button type="button" class="cell-filter-btn` + (isActive ? ` is-active` : ``) + `" onclick="toggleIntersectionFilter(` + patchJson + `)" aria-pressed="` + isActive + `">` +
+        `<span class="cell-rate">` + fmtPct(stats.rate) + `</span>` +
+        `<span class="cell-sub">` + stats.survived + `/` + stats.total + `</span>` +
+        `</button>`;
+    }
+
+    function renderClassGenderBreakdown() {
+      // Apply ageGroup and embarked filters so class x gender intersection stays visible
+      const base = filterRecords({ skip: { sex: true, pclass: true } });
+      const contextNote = document.getElementById('context-class-note');
+      if (contextNote) {
+        const parts = [];
+        if (state.ageGroup !== 'all') parts.push(AGE_LABELS[state.ageGroup]);
+        if (state.embarked !== 'all') parts.push(PORT_LABELS[state.embarked]);
+        contextNote.textContent = parts.length ? (`Filtered by: ` + parts.join(` · `)) : `All ages & ports (N = 891)`;
+      }
+
+      const classes = [1, 2, 3];
+      const groups = classes.map(function(cls) {
+        const slice = base.filter(function(r) { return r.pclass === cls; });
+        const female = calcStats(slice.filter(function(r) { return r.sex === 'f'; }));
+        const male = calcStats(slice.filter(function(r) { return r.sex === 'm'; }));
+        const overall = calcStats(slice);
+        return {
+          key: String(cls),
+          label: CLASS_LABELS[cls],
+          shortLabel: CLASS_LABELS[cls],
+          female: female,
+          male: male,
+          overall: overall
+        };
+      });
+
+      renderGroupedSvgChart('svg-class-gender', groups, 'pclass');
+
+      const tbody = document.getElementById('tbody-class-gender');
+      const tfoot = document.getElementById('tfoot-class-gender');
+      if (tbody) {
+        tbody.innerHTML = groups.map(function(g) {
+          const gap = (g.female.rate !== null && g.male.rate !== null) ? (g.female.rate - g.male.rate) : null;
+          const gapCls = gap === null ? '' : (gap >= 0 ? 'gap-positive' : 'gap-negative');
+          return `<tr>` +
+            `<td><strong>` + escapeHtml(g.label) + `</strong></td>` +
+            `<td class="num">` + renderCellButton(g.female, { pclass: g.key, sex: 'f' }) + `</td>` +
+            `<td class="num">` + renderCellButton(g.male, { pclass: g.key, sex: 'm' }) + `</td>` +
+            `<td class="num"><span class="cell-rate">` + fmtPct(g.overall.rate) + `</span><br><span class="cell-sub">` + g.overall.survived + `/` + g.overall.total + `</span></td>` +
+            `<td class="num ` + gapCls + `">` + fmtDeltaPp(gap) + `</td>` +
+            `</tr>`;
+        }).join('');
+      }
+      if (tfoot) {
+        const totF = calcStats(base.filter(function(r) { return r.sex === 'f'; }));
+        const totM = calcStats(base.filter(function(r) { return r.sex === 'm'; }));
+        const totAll = calcStats(base);
+        const totGap = (totF.rate !== null && totM.rate !== null) ? (totF.rate - totM.rate) : null;
+        tfoot.innerHTML = `<tr>` +
+          `<td>Total Slice</td>` +
+          `<td class="num">` + fmtPct(totF.rate) + ` <span class="cell-sub">(` + totF.survived + `/` + totF.total + `)</span></td>` +
+          `<td class="num">` + fmtPct(totM.rate) + ` <span class="cell-sub">(` + totM.survived + `/` + totM.total + `)</span></td>` +
+          `<td class="num">` + fmtPct(totAll.rate) + ` <span class="cell-sub">(` + totAll.survived + `/` + totAll.total + `)</span></td>` +
+          `<td class="num">` + fmtDeltaPp(totGap) + `</td>` +
+          `</tr>`;
+      }
+    }
+
+    function renderAgeGenderBreakdown() {
+      const base = filterRecords({ skip: { sex: true, ageGroup: true } });
+      const contextNote = document.getElementById('context-age-note');
+      if (contextNote) {
+        const parts = [];
+        if (state.pclass !== 'all') parts.push(CLASS_LABELS[state.pclass]);
+        if (state.embarked !== 'all') parts.push(PORT_LABELS[state.embarked]);
+        contextNote.textContent = parts.length ? (`Filtered by: ` + parts.join(` · `)) : `All classes & ports (N = 891)`;
+      }
+
+      const groups = AGE_GROUPS.map(function(ag) {
+        const slice = base.filter(function(r) { return r.ageGroup === ag.key; });
+        return {
+          key: ag.key,
+          label: ag.label,
+          shortLabel: ag.short,
+          female: calcStats(slice.filter(function(r) { return r.sex === 'f'; })),
+          male: calcStats(slice.filter(function(r) { return r.sex === 'm'; })),
+          overall: calcStats(slice)
+        };
+      });
+
+      renderGroupedSvgChart('svg-age-gender', groups, 'ageGroup');
+
+      const tbody = document.getElementById('tbody-age-gender');
+      const tfoot = document.getElementById('tfoot-age-gender');
+      if (tbody) {
+        tbody.innerHTML = groups.map(function(g) {
+          const gap = (g.female.rate !== null && g.male.rate !== null) ? (g.female.rate - g.male.rate) : null;
+          const gapCls = gap === null ? '' : (gap >= 0 ? 'gap-positive' : 'gap-negative');
+          return `<tr>` +
+            `<td><strong>` + escapeHtml(g.label) + `</strong></td>` +
+            `<td class="num">` + renderCellButton(g.female, { ageGroup: g.key, sex: 'f' }) + `</td>` +
+            `<td class="num">` + renderCellButton(g.male, { ageGroup: g.key, sex: 'm' }) + `</td>` +
+            `<td class="num"><span class="cell-rate">` + fmtPct(g.overall.rate) + `</span><br><span class="cell-sub">` + g.overall.survived + `/` + g.overall.total + `</span></td>` +
+            `<td class="num ` + gapCls + `">` + fmtDeltaPp(gap) + `</td>` +
+            `</tr>`;
+        }).join('');
+      }
+      if (tfoot) {
+        const totF = calcStats(base.filter(function(r) { return r.sex === 'f'; }));
+        const totM = calcStats(base.filter(function(r) { return r.sex === 'm'; }));
+        const totAll = calcStats(base);
+        const totGap = (totF.rate !== null && totM.rate !== null) ? (totF.rate - totM.rate) : null;
+        tfoot.innerHTML = `<tr>` +
+          `<td>Total Slice</td>` +
+          `<td class="num">` + fmtPct(totF.rate) + ` <span class="cell-sub">(` + totF.survived + `/` + totF.total + `)</span></td>` +
+          `<td class="num">` + fmtPct(totM.rate) + ` <span class="cell-sub">(` + totM.survived + `/` + totM.total + `)</span></td>` +
+          `<td class="num">` + fmtPct(totAll.rate) + ` <span class="cell-sub">(` + totAll.survived + `/` + totAll.total + `)</span></td>` +
+          `<td class="num">` + fmtDeltaPp(totGap) + `</td>` +
+          `</tr>`;
+      }
+    }
+
+    function renderThreeWayMatrix() {
+      const base = filterRecords({ skip: { sex: true, pclass: true, ageGroup: true } });
+      const tbody = document.getElementById('tbody-matrix');
+      if (!tbody) return;
+
+      const combos = [
+        { pclass: 1, sex: 'f' },
+        { pclass: 1, sex: 'm' },
+        { pclass: 2, sex: 'f' },
+        { pclass: 2, sex: 'm' },
+        { pclass: 3, sex: 'f' },
+        { pclass: 3, sex: 'm' }
+      ];
+
+      tbody.innerHTML = AGE_GROUPS.map(function(ag) {
+        const cells = combos.map(function(c) {
+          const stats = calcStats(base.filter(function(r) {
+            return r.ageGroup === ag.key && r.pclass === c.pclass && r.sex === c.sex;
+          }));
+          if (stats.total === 0) {
+            return `<td class="num"><span class="matrix-rate rate-empty">—</span></td>`;
+          }
+          const rateCls = stats.rate >= 0.65 ? 'rate-high' : (stats.rate >= 0.30 ? 'rate-mid' : 'rate-low');
+          const isActive = String(state.pclass) === String(c.pclass) && state.sex === c.sex && state.ageGroup === ag.key;
+          const patchJson = JSON.stringify({ pclass: String(c.pclass), sex: c.sex, ageGroup: ag.key }).replace(/"/g, '&quot;');
+          return `<td class="num">` +
+            `<button type="button" class="cell-filter-btn` + (isActive ? ` is-active` : ``) + `" onclick="toggleIntersectionFilter(` + patchJson + `)">` +
+            `<span class="matrix-rate ` + (isActive ? `` : rateCls) + `">` + fmtPct(stats.rate) + `</span>` +
+            `<span class="cell-sub">` + stats.survived + `/` + stats.total + `</span>` +
+            `</button></td>`;
+        }).join('');
+        return `<tr><td><strong>` + escapeHtml(ag.label) + `</strong></td>` + cells + `</tr>`;
+      }).join('');
+    }
+
+    function renderManifest() {
+      let rows = filterRecords();
+      if (state.outcome !== 'all') {
+        const target = parseInt(state.outcome, 10);
+        rows = rows.filter(function(r) { return r.survived === target; });
+      }
+      if (state.search) {
+        rows = rows.filter(function(r) { return r.name.toLowerCase().indexOf(state.search) !== -1; });
+      }
+
+      // Sort
+      const sortKey = state.sortBy;
+      const mult = state.sortDir === 'asc' ? 1 : -1;
+      rows.sort(function(a, b) {
+        let va = a[sortKey];
+        let vb = b[sortKey];
+        if (sortKey === 'age') {
+          if (va === null && vb === null) return (a.id - b.id);
+          if (va === null) return 1;
+          if (vb === null) return -1;
+        }
+        if (typeof va === 'string') return va.localeCompare(vb) * mult;
+        return (va - vb) * mult;
+      });
+
+      // Update sort indicators
+      ['id', 'name', 'survived', 'pclass', 'sex', 'age', 'embarked', 'fare'].forEach(function(col) {
+        const ind = document.getElementById('sort-ind-' + col);
+        if (ind) ind.textContent = (state.sortBy === col) ? (state.sortDir === 'asc' ? '▲' : '▼') : '';
+      });
+
+      const countNote = document.getElementById('manifest-count-note');
+      if (countNote) countNote.textContent = rows.length + ` matching record` + (rows.length === 1 ? `` : `s`);
+
+      const totalPages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      if (state.page < 1) state.page = 1;
+
+      const startIdx = (state.page - 1) * state.pageSize;
+      const pageRows = rows.slice(startIdx, startIdx + state.pageSize);
+
+      const tableWrap = document.getElementById('manifest-table-container');
+      const emptyEl = document.getElementById('manifest-empty');
+      const tbody = document.getElementById('tbody-manifest');
+
+      if (rows.length === 0) {
+        if (tableWrap) tableWrap.hidden = true;
+        if (emptyEl) emptyEl.hidden = false;
+      } else {
+        if (tableWrap) tableWrap.hidden = false;
+        if (emptyEl) emptyEl.hidden = true;
+        if (tbody) {
+          tbody.innerHTML = pageRows.map(function(r) {
+            const badge = r.survived === 1
+              ? `<span class="status-badge badge-survived">Survived</span>`
+              : `<span class="status-badge badge-perished">Perished</span>`;
+            const ageStr = r.age !== null ? (Number.isInteger(r.age) ? String(r.age) : r.age.toFixed(2)) : `—`;
+            const portStr = r.embarked === 'none' ? `Unrec.` : r.embarked;
+            return `<tr>` +
+              `<td>` + r.id + `</td>` +
+              `<td>` + escapeHtml(r.name) + `</td>` +
+              `<td>` + badge + `</td>` +
+              `<td>` + CLASS_LABELS[r.pclass] + `</td>` +
+              `<td>` + SEX_LABELS[r.sex] + `</td>` +
+              `<td class="num">` + ageStr + `</td>` +
+              `<td>` + portStr + `</td>` +
+              `<td class="num">` + r.fare.toFixed(2) + `</td>` +
+              `</tr>`;
+          }).join('');
+        }
+      }
+
+      const pageInfo = document.getElementById('pagination-info');
+      const prevBtn = document.getElementById('btn-prev-page');
+      const nextBtn = document.getElementById('btn-next-page');
+      if (pageInfo) {
+        pageInfo.textContent = rows.length
+          ? (`Showing ` + (startIdx + 1) + `–` + Math.min(startIdx + state.pageSize, rows.length) + ` of ` + rows.length + ` · Page ` + state.page + ` of ` + totalPages)
+          : `0 matching passengers`;
+      }
+      if (prevBtn) prevBtn.disabled = state.page <= 1 || rows.length === 0;
+      if (nextBtn) nextBtn.disabled = state.page >= totalPages || rows.length === 0;
+    }
+
+    function renderAll() {
+      const filtered = filterRecords();
+      renderStatusRow(filtered);
+      renderKpis(filtered);
+      renderPrimaryDimensions();
+      renderClassGenderBreakdown();
+      renderAgeGenderBreakdown();
+      renderThreeWayMatrix();
+      renderManifest();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
